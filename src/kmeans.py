@@ -80,7 +80,7 @@ def graficos(evaluation, assignments, centers, selected, elbow):
 def ejecutar(root: Path):
     import matplotlib.pyplot as plt
 
-    outputs = root / "outputs"
+    outputs = root / "results"
     table = pd.read_csv(outputs / "tablas/municipios.csv", dtype={"municipio_codigo": "string"}, encoding="utf-8-sig")
     evaluation, assignments, profiles, centers, selected, elbow = segmentar(table)
     for name, value in (("evaluacion", evaluation), ("municipios", assignments), ("perfiles", profiles)):

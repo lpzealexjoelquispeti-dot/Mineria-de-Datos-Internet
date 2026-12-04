@@ -394,8 +394,8 @@ def _comparison(
     tree_metrics: dict[str, float],
     index_test: pd.Index,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    logistic_path = project_root / "outputs" / "modelado" / "metricas_regresion_logistica.json"
-    logistic_predictions_path = project_root / "outputs" / "modelado" / "predicciones_test.csv.gz"
+    logistic_path = project_root / "results" / "modelado" / "metricas_regresion_logistica.json"
+    logistic_predictions_path = project_root / "results" / "modelado" / "predicciones_test.csv.gz"
     if not logistic_path.is_file() or not logistic_predictions_path.is_file():
         raise FileNotFoundError(
             "Faltan artefactos de H3_1. Ejecute python scripts/entrenar_regresion_logistica.py"
@@ -521,15 +521,15 @@ def ejecutar_entrenamiento(
     train_distribution = y_train.value_counts().sort_index()
     test_distribution = y_test.value_counts().sort_index()
     artifacts = {
-        "metricas": "outputs/modelado/metricas_arbol_clasificacion.json",
-        "matriz_confusion": "outputs/modelado/matriz_confusion_arbol_test.csv",
-        "importancia_transformada": "outputs/modelado/importancia_variables_arbol.csv",
-        "importancia_agregada": "outputs/modelado/importancia_variables_arbol_agregada.csv",
-        "predicciones": "outputs/modelado/predicciones_arbol_test.csv.gz",
-        "gridsearch": "outputs/modelado/gridsearch_arbol_clasificacion.csv",
-        "comparacion": "outputs/modelado/comparacion_modelos_clasificacion.csv",
-        "modelo": "outputs/modelos/arbol_clasificacion.joblib",
-        "grafico_arbol": "outputs/graficos/arbol_clasificacion_niveles_0_3.png",
+        "metricas": "results/modelado/metricas_arbol_clasificacion.json",
+        "matriz_confusion": "results/modelado/matriz_confusion_arbol_test.csv",
+        "importancia_transformada": "results/modelado/importancia_variables_arbol.csv",
+        "importancia_agregada": "results/modelado/importancia_variables_arbol_agregada.csv",
+        "predicciones": "results/modelado/predicciones_arbol_test.csv.gz",
+        "gridsearch": "results/modelado/gridsearch_arbol_clasificacion.csv",
+        "comparacion": "results/modelado/comparacion_modelos_clasificacion.csv",
+        "modelo": "results/modelos/arbol_clasificacion.joblib",
+        "grafico_arbol": "results/graficos/arbol_clasificacion_niveles_0_3.png",
     }
     results: dict[str, Any] = {
         "generado_en": datetime.now(timezone.utc).isoformat(),
@@ -626,9 +626,9 @@ def ejecutar_entrenamiento(
     }
 
     if save_outputs:
-        modeling_dir = project_root / "outputs" / "modelado"
-        models_dir = project_root / "outputs" / "modelos"
-        graphics_dir = project_root / "outputs" / "graficos"
+        modeling_dir = project_root / "results" / "modelado"
+        models_dir = project_root / "results" / "modelos"
+        graphics_dir = project_root / "results" / "graficos"
         modeling_dir.mkdir(parents=True, exist_ok=True)
         models_dir.mkdir(parents=True, exist_ok=True)
         graphics_dir.mkdir(parents=True, exist_ok=True)

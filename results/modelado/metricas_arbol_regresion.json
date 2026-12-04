@@ -1470,18 +1470,18 @@
     },
     "fuentes_verificadas": {
       "Vivienda_CPV-2024.csv": {
-        "ruta": "Base de datos CSV/Vivienda_CPV-2024.csv",
+        "ruta": "data/originales/Vivienda_CPV-2024.csv",
         "bytes": 490862565,
         "sha256": "f3cef44bcf103978734e86adf2c8c147a89adcb7146c78f78df7c409107a7aee"
       },
       "Diccionario de variables CPV 2024.xlsx": {
-        "ruta": "Base de datos CSV/Diccionario de variables CPV 2024.xlsx",
+        "ruta": "data/originales/Diccionario de variables CPV 2024.xlsx",
         "bytes": 204479,
         "sha256": "20e1f074145b8277ad18a71bc180a3e2f89f0b38fc9760bf88be0bc766e2db0e"
       }
     },
     "registros_nacionales": 4490488,
-    "fuente_datos": "outputs/datos/vivienda_lapaz_seleccion.csv.gz"
+    "fuente_datos": "results/datos/vivienda_lapaz_seleccion.csv.gz"
   },
   "seleccion_features": {
     "variante": "B",
@@ -1562,12 +1562,12 @@
   ],
   "fuentes_censo_sha256": {
     "Vivienda_CPV-2024.csv": {
-      "ruta": "Base de datos CSV/Vivienda_CPV-2024.csv",
+      "ruta": "data/originales/Vivienda_CPV-2024.csv",
       "bytes": 490862565,
       "sha256": "f3cef44bcf103978734e86adf2c8c147a89adcb7146c78f78df7c409107a7aee"
     },
     "Diccionario de variables CPV 2024.xlsx": {
-      "ruta": "Base de datos CSV/Diccionario de variables CPV 2024.xlsx",
+      "ruta": "data/originales/Diccionario de variables CPV 2024.xlsx",
       "bytes": 204479,
       "sha256": "20e1f074145b8277ad18a71bc180a3e2f89f0b38fc9760bf88be0bc766e2db0e"
     }
@@ -2401,20 +2401,20 @@
     "No se garantiza generalización a otros departamentos, años, países ni condiciones futuras."
   ],
   "artefactos": {
-    "dataset": "outputs/modelado/dataset_regresion_municipal.csv",
-    "metricas": "outputs/modelado/metricas_arbol_regresion.json",
-    "predicciones": "outputs/modelado/predicciones_arbol_regresion_test.csv",
-    "importancia": "outputs/modelado/importancia_variables_arbol_regresion.csv",
-    "gridsearch": "outputs/modelado/gridsearch_arbol_regresion.csv",
-    "comparacion": "outputs/modelado/comparacion_baseline_arbol_regresion.csv",
-    "particion": "outputs/modelado/particion_arbol_regresion.csv",
-    "comparacion_features": "outputs/modelado/comparacion_features_habitaciones.csv",
-    "fuentes_sha256": "outputs/modelado/fuentes_censo_sha256.json",
-    "reglas": "outputs/modelado/reglas_arbol_regresion.txt",
-    "folds_cv": "outputs/modelado/folds_cv_arbol_regresion.csv",
-    "modelo": "outputs/modelos/arbol_regresion.joblib",
-    "grafico_arbol": "outputs/graficos/arbol_regresion_niveles_0_3.png",
-    "grafico_predicciones": "outputs/graficos/regresion_real_vs_predicho.png",
-    "grafico_residuos": "outputs/graficos/residuos_arbol_regresion.png"
+    "dataset": "results/modelado/dataset_regresion_municipal.csv",
+    "metricas": "results/modelado/metricas_arbol_regresion.json",
+    "predicciones": "results/modelado/predicciones_arbol_regresion_test.csv",
+    "importancia": "results/modelado/importancia_variables_arbol_regresion.csv",
+    "gridsearch": "results/modelado/gridsearch_arbol_regresion.csv",
+    "comparacion": "results/modelado/comparacion_baseline_arbol_regresion.csv",
+    "particion": "results/modelado/particion_arbol_regresion.csv",
+    "comparacion_features": "results/modelado/comparacion_features_habitaciones.csv",
+    "fuentes_sha256": "results/modelado/fuentes_censo_sha256.json",
+    "reglas": "results/modelado/reglas_arbol_regresion.txt",
+    "folds_cv": "results/modelado/folds_cv_arbol_regresion.csv",
+    "modelo": "results/modelos/arbol_regresion.joblib",
+    "grafico_arbol": "results/graficos/arbol_regresion_niveles_0_3.png",
+    "grafico_predicciones": "results/graficos/regresion_real_vs_predicho.png",
+    "grafico_residuos": "results/graficos/residuos_arbol_regresion.png"
   }
 }

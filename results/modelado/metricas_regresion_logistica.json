@@ -57,7 +57,7 @@
     }
   ],
   "registros": {
-    "fuente_datos": "outputs/datos/vivienda_lapaz_seleccion.csv.gz (derivado reproducible)",
+    "fuente_datos": "results/datos/vivienda_lapaz_seleccion.csv.gz (derivado reproducible)",
     "registros_nacionales": 4490488,
     "registros_lapaz": 1334496,
     "universo_tic": 1069838,

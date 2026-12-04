@@ -265,8 +265,8 @@ def format_decimal(value: Any) -> str:
 
 
 def build_outputs(root: Path, from_cache: bool = False, source_dir: Path | None = None) -> None:
-    source_dir = source_dir if source_dir is not None else root / "Base de datos CSV"
-    output_dir = root / "outputs"
+    source_dir = source_dir if source_dir is not None else root / "data/originales"
+    output_dir = root / "results"
     tables_dir = output_dir / "tablas"
     tables_dir.mkdir(parents=True, exist_ok=True)
 
@@ -541,7 +541,7 @@ def main() -> None:
     parser.add_argument(
         "--from-cache",
         action="store_true",
-        help="Usa outputs/datos/vivienda_lapaz_seleccion.csv.gz para una regeneración rápida.",
+        help="Usa results/datos/vivienda_lapaz_seleccion.csv.gz para una regeneración rápida.",
     )
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]

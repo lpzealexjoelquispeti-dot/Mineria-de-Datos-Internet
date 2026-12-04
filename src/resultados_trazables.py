@@ -40,11 +40,11 @@ def _regresion(real, prediction):
 
 
 def evaluar_y_exportar(root: Path, historical: Path | None = None) -> None:
-    outputs = root / "outputs"
+    outputs = root / "results"
     rows, deltas = [], []
 
     def fila(identifier, phase, technique, finding, value, unit, source, script, result, graph, meaning, limit):
-        rows.append((identifier, phase, technique, finding, value, unit, source, script, f"outputs/{result}", graph, meaning, limit))
+        rows.append((identifier, phase, technique, finding, value, unit, source, script, f"results/{result}", graph, meaning, limit))
 
     def change(technique, metric, current, previous):
         deltas.append((technique, metric, previous, current, current - previous))
@@ -75,7 +75,7 @@ def evaluar_y_exportar(root: Path, historical: Path | None = None) -> None:
         ("provincias", "Cobertura provincial", len(pd.read_csv(outputs / "tablas/provincias.csv")), "provincias", "tablas/provincias.csv", "graficos/17_provincias.png", "Provincias en el análisis"),
     ):
         fila(f"EDA-{identifier}", "Comprensión de datos", "EDA", finding, value, unit, census,
-             "notebooks/EDA_Internet_LaPaz.ipynb · src/pipeline.py", evidence, f"outputs/{graph}", meaning, eda_limit)
+             "notebooks/EDA_Internet_LaPaz.ipynb · src/pipeline.py", evidence, f"results/{graph}", meaning, eda_limit)
 
     previous_split = None
     # La versión histórica de H3.2 tiene NaN en rótulos, no en las métricas que se comparan.
@@ -83,7 +83,7 @@ def evaluar_y_exportar(root: Path, historical: Path | None = None) -> None:
         ("H31", "Regresión logística", "regresion_logistica", "predicciones_test.csv.gz",
          "scripts/entrenar_regresion_logistica.py", "Curva ROC del panel de regresión logística"),
         ("H32", "Árbol de clasificación", "arbol_clasificacion", "predicciones_arbol_test.csv.gz",
-         "scripts/entrenar_arbol_clasificacion.py", "outputs/graficos/arbol_clasificacion_niveles_0_3.png"),
+         "scripts/entrenar_arbol_clasificacion.py", "results/graficos/arbol_clasificacion_niveles_0_3.png"),
     ):
         evidence = f"modelado/metricas_{model}.json"
         model_data = _read_json(outputs / evidence)
@@ -118,7 +118,7 @@ def evaluar_y_exportar(root: Path, historical: Path | None = None) -> None:
     for item in variants:
         fila(f"H33-CV-{item['variante']}", "Modelado", "Árbol municipal", f"MSE CV variante {item['variante']}",
              item["best_mse_cv"], "pp²", census, "scripts/entrenar_arbol_regresion.py", regression_path,
-             "outputs/graficos/regresion_real_vs_predicho.png", "Cinco folds comunes en train", h33_limit)
+             "results/graficos/regresion_real_vs_predicho.png", "Cinco folds comunes en train", h33_limit)
     baseline = np.full(len(pred), regression["baseline"]["media_train"])
     for label, values, saved in ((winner["variante"], pred.valor_predicho, regression["metricas"]["test"]),
                                   ("base", baseline, regression["baseline"]["metricas_test"])):
@@ -126,7 +126,7 @@ def evaluar_y_exportar(root: Path, historical: Path | None = None) -> None:
             _check(value, saved[metric], f"H3.3 {label} {metric}")
             fila(f"H33-{label}-{metric}", "Evaluación", "Árbol municipal", f"{metric} en test, {label}", value,
                  {"mse": "pp²", "r2": "adimensional"}.get(metric, "pp"), census, "scripts/entrenar_arbol_regresion.py",
-                 regression_path, "outputs/graficos/regresion_real_vs_predicho.png", "Comparación con media de train", h33_limit)
+                 regression_path, "results/graficos/regresion_real_vs_predicho.png", "Comparación con media de train", h33_limit)
             if historical is not None and label != "base":
                 change("H33", metric, value, _read_json(historical / regression_path)["metricas"]["test"][metric])
 
@@ -144,7 +144,7 @@ def evaluar_y_exportar(root: Path, historical: Path | None = None) -> None:
                                 ("inercia", k_scores.loc[selected, "inercia"], "unidades estandarizadas²")):
         fila(f"H41-{metric}", "Evaluación", "K-Means", metric, value, unit, "Agregados municipales del EDA",
              "notebooks/H4_1_KMeans_Internet_LaPaz.ipynb · src/kmeans.py", "modelado/kmeans_evaluacion.csv",
-             "outputs/graficos/kmeans_evaluacion.png", "Máxima silueta, codo como diagnóstico", k_limit)
+             "results/graficos/kmeans_evaluacion.png", "Máxima silueta, codo como diagnóstico", k_limit)
     for profile, values in profiles.iterrows():
         municipal = clusters.loc[clusters.perfil.eq(profile)]
         _check(len(municipal), values.municipios, "tamaño de perfil")
@@ -153,7 +153,7 @@ def evaluar_y_exportar(root: Path, historical: Path | None = None) -> None:
         for field in ("municipios", "pct_fijo", "pct_movil", "pct_algun"):
             fila(f"H41-P{profile}-{field}", "Evaluación", "K-Means", f"Perfil {profile}, {field}", values[field],
                  "municipios" if field == "municipios" else "%", "Agregados municipales del EDA", "src/kmeans.py",
-                 "modelado/kmeans_perfiles.csv", "outputs/graficos/kmeans_perfiles.png", "Media de municipios del perfil", k_limit)
+                 "modelado/kmeans_perfiles.csv", "results/graficos/kmeans_perfiles.png", "Media de municipios del perfil", k_limit)
 
     export = outputs / "evaluacion"
     export.mkdir(parents=True, exist_ok=True)

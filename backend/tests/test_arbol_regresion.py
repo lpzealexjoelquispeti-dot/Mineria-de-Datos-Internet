@@ -22,7 +22,7 @@ async def get(path):
 
 @pytest.mark.anyio
 async def test_arbol_regresion_saved_metrics_and_municipal_predictions():
-    raw = json.loads((ROOT / "outputs/modelado/metricas_arbol_regresion.json").read_text(encoding="utf-8"))
+    raw = json.loads((ROOT / "results/modelado/metricas_arbol_regresion.json").read_text(encoding="utf-8"))
     response = await get("/api/mineria/arbol-regresion")
     assert response.status_code == 200
     body = response.json()
@@ -57,7 +57,7 @@ async def test_missing_regression_artifacts_503(tmp_path):
 
 @pytest.mark.anyio
 async def test_endpoint_needs_only_json_and_keeps_negative_r2(tmp_path):
-    raw = json.loads((ROOT / "outputs/modelado/metricas_arbol_regresion.json").read_text(encoding="utf-8"))
+    raw = json.loads((ROOT / "results/modelado/metricas_arbol_regresion.json").read_text(encoding="utf-8"))
     raw["metricas"]["test"]["r2"] = -0.75
     folder = tmp_path / "modelado"
     folder.mkdir()

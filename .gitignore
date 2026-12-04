@@ -14,12 +14,16 @@ frontend/.env
 
 # Configuración local
 .env
+.env.*
+!.env.example
 .sites-runtime/
 
 # Microdatos censales locales (3,64 GB); conservar originales fuera de Git.
+/data/originales/
 /Base de datos CSV/
 *Zone.Identifier
 
 # Copia filtrada local, regenerada por el notebook.
+/results/datos/
 /outputs/datos/
 /ejecuciones/

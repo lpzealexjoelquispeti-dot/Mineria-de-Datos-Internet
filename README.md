@@ -15,14 +15,14 @@ Censo 2024 (CSV + diccionario oficial)
                  ↓
        Pipeline Python en src/
                  ↓
-  outputs/ (JSON y CSV agregados pequeños)
+  results/ (JSON y CSV agregados pequeños)
                  ↓
             FastAPI
                  ↓
       React + TypeScript + Vite
 ```
 
-FastAPI no abre los microdatos censales ni entrena modelos. `src.pipeline` y los scripts de entrenamiento realizan el trabajo intensivo una sola vez y generan artefactos en `outputs/`. El backend carga los JSON pequeños y los conserva en caché de proceso.
+FastAPI no abre los microdatos censales ni entrena modelos. `src.pipeline` y los scripts de entrenamiento realizan el trabajo intensivo una sola vez y generan artefactos en `results/`. El backend carga los JSON pequeños y los conserva en caché de proceso.
 
 El notebook usa las funciones estadísticas centrales de `src/mining.py` para la comparación departamental, las agregaciones geográficas y la detección IQR. Así se mantienen los mismos denominadores y la misma metodología entre el EDA y los resultados servidos.
 
@@ -42,7 +42,7 @@ El notebook usa las funciones estadísticas centrales de `src/mining.py` para la
 
 ## Fuentes
 
-Coloque los originales con sus nombres exactos en `Base de datos CSV/`:
+Coloque los originales con sus nombres exactos en `data/originales/`:
 
 | Archivo | Uso |
 |---|---|
@@ -53,7 +53,7 @@ Coloque los originales con sus nombres exactos en `Base de datos CSV/`:
 | `Emigracion_CPV-2024.csv` | Solo inventario/inspección |
 | `Mortalidad_CPV-2024.csv` | Solo inventario/inspección |
 
-Los microdatos están excluidos de Git y nunca son modificados por el pipeline. Las huellas SHA-256 de las fuentes utilizadas se guardan en `outputs/resumen_eda.json`.
+Los microdatos están excluidos de Git y nunca son modificados por el pipeline. Las huellas SHA-256 de las fuentes utilizadas se guardan en `results/resumen_eda.json`.
 
 ## Instalación y reproducción desde un clon
 
@@ -90,9 +90,9 @@ En WSL2 crea un entorno propio y usa una ruta distinta si ya existe el entorno d
 
 ### Descarga oficial e integridad
 
-El descargador de `rama-cris` (commit `8819a14`) se amplió para los seis originales. Si ya están presentes y coinciden con el manifiesto, reutiliza los archivos locales. Si faltan, reutiliza el ZIP local o descarga el ZIP oficial de Nimbus y compara los 430.272.612 bytes y el SHA-256 publicado antes de extraer. Cada salida se contrasta con `outputs/integridad_originales.json`. Los archivos alterados se reportan para revisión. [Portal oficial de descargas del INE](https://cpv2024.ine.gob.bo/index.php/principal/descargas/)
+El descargador de `rama-cris` (commit `8819a14`) se amplió para los seis originales. Si ya están presentes y coinciden con el manifiesto, reutiliza los archivos locales. Si faltan, reutiliza el ZIP local o descarga el ZIP oficial de Nimbus y compara los 430.272.612 bytes y el SHA-256 publicado antes de extraer. Cada salida se contrasta con `data/manifiestos/integridad_originales.json`. Los archivos alterados se reportan para revisión. [Portal oficial de descargas del INE](https://cpv2024.ine.gob.bo/index.php/principal/descargas/)
 
-Si Nimbus agota el tiempo, conserva o consigue una copia del ZIP original mediante el INE y pásala con `--zip "ruta con espacios/Base de datos CSV.zip"`. También puedes usar `--solo-verificar` para comprobar los seis archivos sin descargar. El PDF está disponible por separado en ANDA. Los tamaños y las huellas de cada archivo se documentan en [05_REPRODUCIBILIDAD.md](auditoria_entrega_final/05_REPRODUCIBILIDAD.md). [Cuestionario censal en el catálogo ANDA](https://anda.ine.gob.bo/index.php/catalog/132/download/1404)
+Si Nimbus agota el tiempo, conserva o consigue una copia del ZIP original mediante el INE y pásala con `--zip "ruta con espacios/Base de datos CSV.zip"`. También puedes usar `--solo-verificar` para comprobar los seis archivos sin descargar. El PDF está disponible por separado en ANDA. Los tamaños y las huellas de cada archivo se documentan en [05_REPRODUCIBILIDAD.md](docs/reproducibilidad/05_REPRODUCIBILIDAD.md). [Cuestionario censal en el catálogo ANDA](https://anda.ine.gob.bo/index.php/catalog/132/download/1404)
 
 ### Flujo integral y etapas
 
@@ -102,13 +102,13 @@ python -m scripts.reproducir_proyecto --id entrega --etapas h33 kmeans
 python -m scripts.reproducir_proyecto --id otra-ejecucion --etapas eda --jobs 2
 ```
 
-El flujo verifica los originales, genera el EDA, entrena los modelos, segmenta y reconcilia las métricas de prueba desde las predicciones. El identificador fija una carpeta local bajo `ejecuciones/` con `ejecucion.json` (tareas, tiempos, errores, versiones y huellas) y sus propios `outputs/`. Retomar el mismo identificador reutiliza etapas completas si coinciden el código, las versiones y los hashes de las salidas. Un intento fallido se conserva para diagnóstico. Usa otro identificador al modificar código o recuperar una ejecución fallida. La matriz y las diferencias con los artefactos publicados al ejecutar quedan bajo `outputs/evaluacion/` de esa ejecución. Los originales y las ejecuciones quedan excluidos de Git.
+El flujo verifica los originales, genera el EDA, entrena los modelos, segmenta y reconcilia las métricas de prueba desde las predicciones. El identificador fija una carpeta local bajo `ejecuciones/` con `ejecucion.json` (tareas, tiempos, errores, versiones y huellas) y sus propios `results/`. Retomar el mismo identificador reutiliza etapas completas si coinciden el código, las versiones y los hashes de las salidas. Un intento fallido se conserva para diagnóstico. Usa otro identificador al modificar código o recuperar una ejecución fallida. La matriz y las diferencias con los artefactos publicados al ejecutar quedan bajo `results/evaluacion/` de esa ejecución. Los originales y las ejecuciones quedan excluidos de Git.
 
-La entrega incluye una matriz con 48 hallazgos contrastados, sus valores, procedencia, notebook o script, gráfico y limitaciones. [Matriz en Markdown](auditoria_entrega_final/10_MATRIZ_TRAZABILIDAD.md) · [Matriz en CSV](auditoria_entrega_final/10_MATRIZ_TRAZABILIDAD.csv)
+La entrega incluye una matriz con 48 hallazgos contrastados, sus valores, procedencia, notebook o script, gráfico y limitaciones. [Matriz en Markdown](docs/metodologia/10_MATRIZ_TRAZABILIDAD.md) · [Matriz en CSV](docs/metodologia/10_MATRIZ_TRAZABILIDAD.csv)
 
-Desde la raíz, ejecuta el dashboard con el conjunto publicado mediante `python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000` y, en otra terminal, `npm run dev` desde `frontend/`. Para servir una ejecución recién generada configura `CENSO_OUTPUTS_DIR` con su carpeta `outputs/` antes de iniciar Uvicorn. PowerShell acepta `$env:CENSO_OUTPUTS_DIR = (Resolve-Path 'ejecuciones/entrega/outputs').Path` y Bash acepta `export CENSO_OUTPUTS_DIR="$PWD/ejecuciones/entrega/outputs"`.
+Desde la raíz, ejecuta el dashboard con el conjunto publicado mediante `python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000` y, en otra terminal, `npm run dev` desde `frontend/`. Para servir una ejecución recién generada configura `CENSO_OUTPUTS_DIR` con su carpeta `results/` antes de iniciar Uvicorn. PowerShell acepta `$env:CENSO_OUTPUTS_DIR = (Resolve-Path 'ejecuciones/entrega/results').Path` y Bash acepta `export CENSO_OUTPUTS_DIR="$PWD/ejecuciones/entrega/results"`.
 
-Para ejecutar los notebooks con resultados guardados bajo una ruta separada, ejecuta `jupyter nbconvert --to notebook --execute --output-dir ejecuciones/notebooks notebooks/H4_1_KMeans_Internet_LaPaz.ipynb`, o sustituye el nombre por el de H3.3. H3.3 genera sus artefactos en un directorio temporal. K-Means escribe en una carpeta nueva de `ejecuciones/`. Los notebooks históricos EDA, H3.1 y H3.2 pueden escribir bajo `outputs/`; ejecútalos en una copia con los originales verificados o usa el flujo integral para preservar las salidas de referencia.
+Para ejecutar los notebooks con resultados guardados bajo una ruta separada, ejecuta `jupyter nbconvert --to notebook --execute --output-dir ejecuciones/notebooks notebooks/H4_1_KMeans_Internet_LaPaz.ipynb`, o sustituye el nombre por el de H3.3. H3.3 genera sus artefactos en un directorio temporal. K-Means escribe en una carpeta nueva de `ejecuciones/`. Los notebooks históricos EDA, H3.1 y H3.2 pueden escribir bajo `results/`; ejecútalos en una copia con los originales verificados o usa el flujo integral para preservar las salidas de referencia.
 
 ## Procesamiento de datos
 
@@ -129,12 +129,12 @@ El proceso:
 5. determina el universo TIC aplicable;
 6. valida categorías y correspondencias geográficas;
 7. calcula resumen, áreas, provincias, municipios, distribución y outliers;
-8. escribe artefactos agregados pequeños en `outputs/`.
+8. escribe artefactos agregados pequeños en `results/`.
 
 La copia departamental comprimida se guarda en:
 
 ```text
-outputs/datos/vivienda_lapaz_seleccion.csv.gz
+results/datos/vivienda_lapaz_seleccion.csv.gz
 ```
 
 Esa copia también está excluida de Git porque contiene microdatos.
@@ -171,12 +171,12 @@ python scripts/entrenar_regresion_logistica.py
 
 El comando usa el conjunto completo de registros válidos, divide `80/20` con `random_state=777` y estratificación, entrena `LogisticRegression(max_iter=1000)`, evalúa train/test, ajusta `statsmodels.api.Logit` sobre train y guarda:
 
-- `outputs/modelado/metricas_regresion_logistica.json`;
-- `outputs/modelado/matriz_confusion_test.csv`;
-- `outputs/modelado/coeficientes_logisticos.csv`;
-- `outputs/modelado/predicciones_test.csv.gz`;
-- `outputs/modelado/resumen_statsmodels.txt`;
-- `outputs/modelos/regresion_logistica.joblib`.
+- `results/modelado/metricas_regresion_logistica.json`;
+- `results/modelado/matriz_confusion_test.csv`;
+- `results/modelado/coeficientes_logisticos.csv`;
+- `results/modelado/predicciones_test.csv.gz`;
+- `results/modelado/resumen_statsmodels.txt`;
+- `results/modelos/regresion_logistica.joblib`.
 
 El modelo se guarda para permitir inferencia reproducible sin volver a ajustar el preprocesamiento. La API no lo entrena en cada petición: lee el JSON generado previamente.
 
@@ -206,15 +206,15 @@ Se calculan accuracy, precision, recall, F1 y ROC-AUC en train y test, matriz de
 
 Artefactos principales:
 
-- `outputs/modelado/metricas_arbol_clasificacion.json`;
-- `outputs/modelado/matriz_confusion_arbol_test.csv`;
-- `outputs/modelado/importancia_variables_arbol.csv`;
-- `outputs/modelado/importancia_variables_arbol_agregada.csv`;
-- `outputs/modelado/predicciones_arbol_test.csv.gz`;
-- `outputs/modelado/gridsearch_arbol_clasificacion.csv`;
-- `outputs/modelado/comparacion_modelos_clasificacion.csv`;
-- `outputs/modelos/arbol_clasificacion.joblib`;
-- `outputs/graficos/arbol_clasificacion_niveles_0_3.png`.
+- `results/modelado/metricas_arbol_clasificacion.json`;
+- `results/modelado/matriz_confusion_arbol_test.csv`;
+- `results/modelado/importancia_variables_arbol.csv`;
+- `results/modelado/importancia_variables_arbol_agregada.csv`;
+- `results/modelado/predicciones_arbol_test.csv.gz`;
+- `results/modelado/gridsearch_arbol_clasificacion.csv`;
+- `results/modelado/comparacion_modelos_clasificacion.csv`;
+- `results/modelos/arbol_clasificacion.joblib`;
+- `results/graficos/arbol_clasificacion_niveles_0_3.png`.
 
 El notebook académico es `notebooks/H3_2_Arbol_Clasificacion_Internet_LaPaz.ipynb`; importa `src.decision_tree_classification` y consume resultados reales, sin hardcodear métricas. La API los sirve mediante `GET /api/mineria/arbol-clasificacion`.
 
@@ -222,7 +222,7 @@ El notebook académico es `notebooks/H3_2_Arbol_Clasificacion_Internet_LaPaz.ipy
 
 H3_3 predice el **porcentaje de viviendas con acceso a Internet de cada municipio de La Paz** a partir de características censales agregadas. Una observación es un municipio, frente a las viviendas individuales de H3_1/H3_2. Es un problema de regresión con `DecisionTreeRegressor`, target continuo `PORCENTAJE_ACCESO_INTERNET` entre 0 y 100; no se compara directamente con métricas de clasificación.
 
-El target conserva exactamente `pct_algun` del EDA: `v19e_f = 1 / universo TIC municipal × 100`, incluyendo respuestas sin especificar en el denominador. Se reutilizan la lectura y el diccionario de `src.pipeline`, la agregación de `src.mining` y la limpieza de H3_1/H3_2. El flujo se detiene si los códigos, nombres, denominadores o porcentajes discrepan de `outputs/tablas/municipios.csv` (tolerancia absoluta de 1e-8 puntos porcentuales). Los municipios se ordenan por código y no se duplican ni se generan observaciones sintéticas.
+El target conserva exactamente `pct_algun` del EDA: `v19e_f = 1 / universo TIC municipal × 100`, incluyendo respuestas sin especificar en el denominador. Se reutilizan la lectura y el diccionario de `src.pipeline`, la agregación de `src.mining` y la limpieza de H3_1/H3_2. El flujo se detiene si los códigos, nombres, denominadores o porcentajes discrepan de `results/tablas/municipios.csv` (tolerancia absoluta de 1e-8 puntos porcentuales). Los municipios se ordenan por código y no se duplican ni se generan observaciones sintéticas.
 
 Predictores de A/B (seis variables por variante). C conserva urbanidad y personas, usa red eléctrica pública y divide las afirmativas de computadora, celular y tres o más habitaciones por el universo TIC completo.
 
@@ -254,7 +254,7 @@ Se comparan A (promedio de habitaciones) y B (porcentaje con tres o más) sobre 
 
 Se conserva el `best_estimator_` elegido, los resultados completos de las tres búsquedas (columna `variante`), parámetros, MSE CV, desviación y MSE por fold. `comparacion_features_habitaciones.csv` documenta las tres variantes y la elección sin métricas test; `folds_cv_arbol_regresion.csv` corresponde al árbol elegido.
 
-Antes de preparar H3_3 se recalculan los SHA-256 y tamaños de los dos originales con `src.pipeline.sha256`. Se contrastan con `outputs/resumen_eda.json` y con el manifiesto previo cuando exista; un cambio detiene el flujo sin sobrescribir la referencia. No se descargan archivos. El manifiesto conserva rutas relativas para permitir trasladar el repositorio. Puede ejecutarse por separado:
+Antes de preparar H3_3 se recalculan los SHA-256 y tamaños de los dos originales con `src.pipeline.sha256`. Se contrastan con `results/resumen_eda.json` y con el manifiesto previo cuando exista; un cambio detiene el flujo sin sobrescribir la referencia. No se descargan archivos. El manifiesto conserva rutas relativas para permitir trasladar el repositorio. Puede ejecutarse por separado:
 
 ```bash
 python scripts/verificar_fuentes_censo.py
@@ -266,21 +266,21 @@ Se calculan **MSE, RMSE, MAE y R²** en train/test. MAE y RMSE se interpretan en
 
 Artefactos agregados y modelo:
 
-- `outputs/modelado/dataset_regresion_municipal.csv`;
-- `outputs/modelado/metricas_arbol_regresion.json`;
-- `outputs/modelado/predicciones_arbol_regresion_test.csv`;
-- `outputs/modelado/importancia_variables_arbol_regresion.csv`;
-- `outputs/modelado/gridsearch_arbol_regresion.csv`;
-- `outputs/modelado/comparacion_baseline_arbol_regresion.csv`;
-- `outputs/modelado/particion_arbol_regresion.csv`;
-- `outputs/modelado/comparacion_features_habitaciones.csv`;
-- `outputs/modelado/folds_cv_arbol_regresion.csv`;
-- `outputs/modelado/fuentes_censo_sha256.json`;
-- `outputs/modelado/reglas_arbol_regresion.txt`;
-- `outputs/modelos/arbol_regresion.joblib`;
-- `outputs/graficos/arbol_regresion_niveles_0_3.png`;
-- `outputs/graficos/regresion_real_vs_predicho.png`;
-- `outputs/graficos/residuos_arbol_regresion.png`.
+- `results/modelado/dataset_regresion_municipal.csv`;
+- `results/modelado/metricas_arbol_regresion.json`;
+- `results/modelado/predicciones_arbol_regresion_test.csv`;
+- `results/modelado/importancia_variables_arbol_regresion.csv`;
+- `results/modelado/gridsearch_arbol_regresion.csv`;
+- `results/modelado/comparacion_baseline_arbol_regresion.csv`;
+- `results/modelado/particion_arbol_regresion.csv`;
+- `results/modelado/comparacion_features_habitaciones.csv`;
+- `results/modelado/folds_cv_arbol_regresion.csv`;
+- `results/modelado/fuentes_censo_sha256.json`;
+- `results/modelado/reglas_arbol_regresion.txt`;
+- `results/modelos/arbol_regresion.joblib`;
+- `results/graficos/arbol_regresion_niveles_0_3.png`;
+- `results/graficos/regresion_real_vs_predicho.png`;
+- `results/graficos/residuos_arbol_regresion.png`.
 
 El notebook `notebooks/H3_3_Arbol_Regresion_Internet_LaPaz.ipynb` reutiliza `src.decision_tree_regression`, ejecuta el flujo y narra resultados reales sin hardcodear cifras:
 
@@ -295,7 +295,7 @@ python -m pytest -q tests
 
 ## H4_1 · Segmentación municipal con K-Means
 
-El notebook agrupa los municipios de La Paz según los porcentajes de viviendas con Internet fijo y móvil del Censo 2024. Lee la tabla del EDA incluida en el repositorio (`outputs/tablas/municipios.csv`), por lo que se puede ejecutar desde un clon nuevo con las dependencias de `requirements.txt`. [Abrir el notebook H4_1](notebooks/H4_1_KMeans_Internet_LaPaz.ipynb)
+El notebook agrupa los municipios de La Paz según los porcentajes de viviendas con Internet fijo y móvil del Censo 2024. Lee la tabla del EDA incluida en el repositorio (`results/tablas/municipios.csv`), por lo que se puede ejecutar desde un clon nuevo con las dependencias de `requirements.txt`. [Abrir el notebook H4_1](notebooks/H4_1_KMeans_Internet_LaPaz.ipynb)
 
 El análisis estandariza ambas variables, compara la inercia y la silueta para varios valores de *k* y selecciona el de mayor silueta media. También informa el codo geométrico por distancia máxima a la cuerda en ejes normalizados. Para cada perfil muestra su tamaño, las tasas medias y un municipio representativo. Cada municipio pesa una vez.
 
@@ -303,7 +303,7 @@ El análisis estandariza ambas variables, compara la inercia y la silueta para v
 jupyter nbconvert --to notebook --execute --inplace notebooks/H4_1_KMeans_Internet_LaPaz.ipynb
 ```
 
-En `outputs/modelado/`, `kmeans_municipios.csv` identifica el perfil de cada municipio, `kmeans_perfiles.csv` resume los grupos y `kmeans_evaluacion.csv` permite revisar la elección de *k*.
+En `results/modelado/`, `kmeans_municipios.csv` identifica el perfil de cada municipio, `kmeans_perfiles.csv` resume los grupos y `kmeans_evaluacion.csv` permite revisar la elección de *k*.
 
 ## Backend
 
@@ -323,7 +323,7 @@ Direcciones locales:
 
 Configuración opcional:
 
-- `CENSO_OUTPUTS_DIR`: ruta alternativa a `outputs/`.
+- `CENSO_OUTPUTS_DIR`: ruta alternativa a `results/`.
 - `CORS_ORIGINS`: orígenes locales separados por comas.
 
 Por defecto CORS permite únicamente `http://localhost:5173` y `http://127.0.0.1:5173`.
@@ -333,13 +333,13 @@ Por defecto CORS permite únicamente `http://localhost:5173` y `http://127.0.0.1
 | Método | Ruta | Datos procesados utilizados |
 |---|---|---|
 | GET | `/api/health` | Estado del proceso |
-| GET | `/api/resumen` | `outputs/resumen_eda.json` |
+| GET | `/api/resumen` | `results/resumen_eda.json` |
 | GET | `/api/conectividad/area` | Resumen por área del JSON procesado |
-| GET | `/api/conectividad/municipios` | `outputs/tablas/municipios.csv` o `municipios_area.csv` |
-| GET | `/api/conectividad/provincias` | `outputs/tablas/provincias.csv` |
+| GET | `/api/conectividad/municipios` | `results/tablas/municipios.csv` o `municipios_area.csv` |
+| GET | `/api/conectividad/provincias` | `results/tablas/provincias.csv` |
 | GET | `/api/mineria/outliers` | Outliers y límites IQR del JSON procesado |
 | GET | `/api/mineria/distribucion` | Tasas municipales procesadas |
-| GET | `/api/mineria/regresion-logistica` | Resultados de la primera iteración guardados en `outputs/modelado/` |
+| GET | `/api/mineria/regresion-logistica` | Resultados de la primera iteración guardados en `results/modelado/` |
 | GET | `/api/mineria/arbol-clasificacion` | Resultados H3_2, GridSearchCV, umbral ROC, importancias y comparación guardados |
 | GET | `/api/mineria/arbol-regresion` | Resultados H3_3 municipales: errores, CV, baseline, importancia y predicciones guardados |
 | GET | `/api/calidad` | `faltantes.csv` y auditorías del JSON |
@@ -455,17 +455,23 @@ Mineria-de-Datos-Internet/
 │   ├── H3_2_Arbol_Clasificacion_Internet_LaPaz.ipynb
 │   ├── H3_3_Arbol_Regresion_Internet_LaPaz.ipynb
 │   └── H4_1_KMeans_Internet_LaPaz.ipynb
-├── outputs/
+├── results/
 │   ├── datos/
 │   ├── graficos/
 │   ├── modelado/
 │   ├── modelos/
 │   ├── tablas/
 │   └── resumen_eda.json
-├── Base de datos CSV/
+├── data/
+│   ├── manifiestos/
+│   └── originales/          # ZIP y microdatos locales, ignorados
+├── docs/                    # metodología, auditoría y evidencias
+├── tests/
 ├── README.md
 └── requirements.txt
 ```
+
+El [índice de documentación](docs/README.md) reúne las decisiones, las fuentes, los informes de integración y la matriz de resultados. Para contribuir, aplica el [flujo de ramas del equipo](CONTRIBUTING.md).
 
 ## Criterios estadísticos y limitaciones
 

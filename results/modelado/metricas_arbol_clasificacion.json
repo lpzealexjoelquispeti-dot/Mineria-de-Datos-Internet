@@ -57,7 +57,7 @@
     }
   ],
   "registros": {
-    "fuente_datos": "outputs/datos/vivienda_lapaz_seleccion.csv.gz (derivado reproducible)",
+    "fuente_datos": "results/datos/vivienda_lapaz_seleccion.csv.gz (derivado reproducible)",
     "registros_nacionales": 4490488,
     "registros_lapaz": 1334496,
     "universo_tic": 1069838,
@@ -1619,14 +1619,14 @@
   },
   "interpretacion": "Las métricas de train y test son cercanas; no aparece una brecha importante de generalización. El resultado describe asociaciones predictivas y no efectos causales.",
   "artefactos": {
-    "metricas": "outputs/modelado/metricas_arbol_clasificacion.json",
-    "matriz_confusion": "outputs/modelado/matriz_confusion_arbol_test.csv",
-    "importancia_transformada": "outputs/modelado/importancia_variables_arbol.csv",
-    "importancia_agregada": "outputs/modelado/importancia_variables_arbol_agregada.csv",
-    "predicciones": "outputs/modelado/predicciones_arbol_test.csv.gz",
-    "gridsearch": "outputs/modelado/gridsearch_arbol_clasificacion.csv",
-    "comparacion": "outputs/modelado/comparacion_modelos_clasificacion.csv",
-    "modelo": "outputs/modelos/arbol_clasificacion.joblib",
-    "grafico_arbol": "outputs/graficos/arbol_clasificacion_niveles_0_3.png"
+    "metricas": "results/modelado/metricas_arbol_clasificacion.json",
+    "matriz_confusion": "results/modelado/matriz_confusion_arbol_test.csv",
+    "importancia_transformada": "results/modelado/importancia_variables_arbol.csv",
+    "importancia_agregada": "results/modelado/importancia_variables_arbol_agregada.csv",
+    "predicciones": "results/modelado/predicciones_arbol_test.csv.gz",
+    "gridsearch": "results/modelado/gridsearch_arbol_clasificacion.csv",
+    "comparacion": "results/modelado/comparacion_modelos_clasificacion.csv",
+    "modelo": "results/modelos/arbol_clasificacion.joblib",
+    "grafico_arbol": "results/graficos/arbol_clasificacion_niveles_0_3.png"
   }
 }
