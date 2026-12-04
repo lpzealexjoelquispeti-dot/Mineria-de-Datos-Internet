@@ -18,7 +18,7 @@ export function DistributionChart({ distribution }: { distribution: Distribucion
   const histogram = buildHistogram(distribution.items.map((item) => item.valor));
   return (
     <Panel
-      number="03 · DISPERSIÓN MUNICIPAL"
+      number="Dispersión municipal"
       title="Distribución de conectividad"
       note={<>Mediana: <strong>{formatPercent(distribution.mediana)}</strong></>}
       className="panel--chart"

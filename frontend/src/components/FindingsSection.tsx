@@ -8,7 +8,7 @@ export function FindingsSection({ findings }: { findings: HallazgosResponse }) {
     <section className="findings-section">
       <div className="finding-main">
         <Quote size={24} aria-hidden="true" />
-        <p className="section-number">07 · SÍNTESIS</p>
+        <p className="section-number">Síntesis</p>
         <h2>Hallazgo principal</h2>
         <p>{findings.hallazgo_principal}</p>
       </div>

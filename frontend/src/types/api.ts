@@ -38,6 +38,7 @@ export interface AreaResponse {
 export interface TerritorioConectividad {
   codigo: string;
   nombre: string | null;
+  provincia_codigo: string | null;
   total: number;
   internet_fijo: Indicador;
   internet_movil: Indicador;
@@ -139,6 +140,7 @@ export interface LogisticCoefficient {
 }
 
 export interface LogisticRegressionResponse {
+  generado_en: string;
   objetivo: string;
   target: {
     nombre: string;
@@ -210,6 +212,7 @@ export interface ModelComparison extends LogisticMetrics {
 }
 
 export interface DecisionTreeResponse {
+  generado_en: string;
   objetivo: string;
   target: LogisticRegressionResponse["target"];
   variables_utilizadas: LogisticVariable[];
@@ -281,6 +284,7 @@ export interface MunicipalPrediction {
 }
 
 export interface RegressionTreeResponse {
+  generado_en: string;
   objetivo: string;
   unidad_analisis: "Municipio";
   target: { nombre: string; indicador_eda: string; definicion: string; nota_leakage: string };
@@ -311,4 +315,52 @@ export interface RegressionTreeResponse {
   residuos: { promedio: number; minimo: number; maximo: number; mae: number };
   interpretacion: string;
   limitaciones: string[];
+}
+
+export interface Preparation {
+  registros_nacionales: number;
+  columnas_originales: number;
+  registros_lapaz: number;
+  variables_seleccionadas: string[];
+  universo_tic: number;
+  fuera_universo: number;
+  clasificacion_validos: number;
+  exclusiones_clasificacion: Record<string, number>;
+  municipios: number;
+  fuentes_sha256: Record<string, string>;
+}
+
+export interface Quality {
+  duplicados: { i00_repeticiones_adicionales: number } & Record<string, number>;
+  inconsistencias: Record<string, number>;
+  codigos_sin_especificar: { algun_internet: number } & Record<string, number>;
+  valores_faltantes: Array<{
+    variable: string; nulos_pandas: number; vacios_csv: number; solo_espacios: number;
+    marcadores_nan_null_na: number; sin_especificar: number; no_aplica_codificado: number;
+  }>;
+}
+
+interface MunicipalRates { pct_fijo: number; pct_movil: number; pct_algun: number }
+export interface ClusterMunicipality extends MunicipalRates {
+  municipio_codigo: string; municipio: string; universo: number; perfil: number;
+  distancia_centroide: number; silueta: number;
+}
+export interface ClusterProfile extends MunicipalRates {
+  perfil: number; municipios: number; municipio_representativo: string;
+}
+export interface ClusterEvaluation { k: number; inercia: number; silueta: number; menor_grupo: number }
+export interface KMeansResponse {
+  variables: string[]; unidad: string; estandarizacion: string; criterio_seleccion: string;
+  municipios_analizados: number; k_seleccionado: number; k_codo: number | null; silueta_media: number;
+  evaluacion: ClusterEvaluation[]; perfiles: ClusterProfile[]; municipios: ClusterMunicipality[];
+}
+export interface EvidenceRow {
+  id: string; tecnica: string; fase: string; hallazgo: string; valor: number; unidad: string;
+  fuente: string; responsable: string; resultado: string; grafico: string;
+  interpretacion: string; limitaciones: string; generado_en: string | null;
+}
+export interface Traceability { origen: string; items: EvidenceRow[] }
+export interface TreeNode {
+  id: number; nivel: number; variable: string | null; umbral: number | null;
+  casos_train: number; clase_mayoritaria: number; truncado: boolean; hijos: TreeNode[];
 }
