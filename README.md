@@ -1,5 +1,7 @@
 # Conectividad Digital en La Paz
 
+La [guía de entrega](docs/README.md) reúne el informe, la presentación y los comandos que respaldan las cifras.
+
 ## Descripción
 
 Aplicación web de solo lectura para visualizar y explorar el análisis del acceso a Internet fijo y móvil en el departamento de La Paz a partir del **Censo de Población y Vivienda 2024**.
@@ -135,6 +137,11 @@ El EDA narrativo y sus nueve gráficos permanecen en `notebooks/EDA_Internet_LaP
 ```bash
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=600 notebooks/EDA_Internet_LaPaz.ipynb
 ```
+
+La última celda usa `src.pipeline.build_outputs` para generar las tablas y el
+resumen compartidos con el dashboard. Así, al ejecutar solo el notebook
+también quedan disponibles `municipios_area.csv` y los metadatos de generación.
+Para regenerar únicamente esos artefactos, ejecuta `python -m src.pipeline`.
 
 ## Regresión Logística
 
@@ -272,6 +279,31 @@ python -m pytest -q tests
 
 **Limitaciones:** hay muchas menos observaciones que en los modelos individuales. Cada municipio pesa una vez, sin ponderar viviendas, y la evaluación depende de una única partición pequeña; la desviación CV no es un intervalo de confianza. No se modela dependencia espacial. La media de habitaciones A aproxima la categoría ocho o más; B evita esa aproximación pero agrupa la cantidad en dos categorías. La selección A/B puede volver optimista el mejor MSE CV; el test reservado es la evaluación externa a esa selección. Las tasas de equipamiento dependen de respuestas determinadas. Son asociaciones territoriales de acceso declarado en 2024, sin inferencia causal ni individual (riesgo de falacia ecológica). No se garantiza generalización a otros departamentos, años, países ni condiciones futuras.
 
+### Validación con provincias reservadas
+
+El [notebook de validación provincial](notebooks/Validacion_Provincial_Internet_LaPaz.ipynb)
+complementa la partición municipal aleatoria. Usa el dataset municipal de
+H3_3 y el catálogo geográfico del EDA. En cada iteración reserva todos los
+municipios de una provincia. Selecciona la variante de habitaciones, la
+profundidad y el tamaño mínimo de hoja mediante validación cruzada agrupada
+solo con las provincias de entrenamiento.
+
+```bash
+python -m src.validacion_provincial
+```
+
+En `outputs/validacion_provincial/` se guardan una predicción por municipio,
+los ajustes elegidos, el MAE por provincia y la comparación con la media
+de entrenamiento. El resumen incluye un promedio que da el mismo peso a
+cada municipio y otro que da el mismo peso a cada provincia. La evaluación
+corresponde al Censo 2024 del departamento de La Paz.
+
+La sección **Validación por provincias** del dashboard muestra ambos errores
+y permite seleccionar una provincia para consultar los municipios de prueba.
+El residuo de esta evaluación se calcula como predicción menos valor
+observado. Un valor positivo indica sobreestimación. El sesgo provincial
+promedia los residuos con signo y se interpreta junto con el MAE.
+
 ## H4_1 · Segmentación municipal con K-Means
 
 El notebook agrupa los municipios de La Paz según los porcentajes de viviendas con Internet fijo y móvil del Censo 2024. Lee la tabla del EDA incluida en el repositorio (`outputs/tablas/municipios.csv`), por lo que se puede ejecutar desde un clon nuevo con las dependencias de `requirements.txt`. [Abrir el notebook H4_1](notebooks/H4_1_KMeans_Internet_LaPaz.ipynb)
@@ -352,6 +384,8 @@ Por defecto CORS permite únicamente `http://localhost:5173` y `http://127.0.0.1
 | GET | `/api/mineria/regresion-logistica` | Resultados de la primera iteración guardados en `outputs/modelado/` |
 | GET | `/api/mineria/arbol-clasificacion` | Resultados H3_2, GridSearchCV, umbral ROC, importancias y comparación guardados |
 | GET | `/api/mineria/arbol-regresion` | Resultados H3_3 municipales: errores, CV, baseline, importancia y predicciones guardados |
+| GET | `/api/mineria/validacion-provincial` | Métricas globales y errores por provincia reservada |
+| GET | `/api/mineria/validacion-provincial/{codigo}` | Tasas observadas y predichas de los municipios de la provincia |
 | GET | `/api/calidad` | `faltantes.csv` y auditorías del JSON |
 | GET | `/api/metadata` | Diccionario utilizado, fuente y proceso |
 | GET | `/api/hallazgos` | Hallazgo, hipótesis y conclusiones generados por el pipeline |
@@ -375,7 +409,7 @@ Crear la configuración local y ejecutar Vite:
 ```bash
 cd frontend
 cp .env.example .env
-npm install
+npm ci
 npm run dev
 ```
 
@@ -406,6 +440,12 @@ La página incluye:
 - diseño adaptable a escritorio, tableta y móvil.
 
 ## Tests y compilación
+
+Análisis y modelos, desde la raíz
+
+```bash
+python -m pytest -q tests
+```
 
 Backend:
 
