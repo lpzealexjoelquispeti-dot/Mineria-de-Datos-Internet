@@ -1,9 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
-import {
-  Activity, BarChart3, BookOpen, Building2, ChartNoAxesCombined, Database,
-  GitBranch, Globe2, House, LayoutDashboard, Maximize, Menu, Minimize, Network,
-  Presentation, RadioTower, ScanSearch, ShieldCheck, X,
-} from "lucide-react";
+import { Maximize, Menu, Minimize, Presentation, X } from "lucide-react";
 
 import { AwaitData, Evidence } from "../components/AnalysisUI";
 import { Executive } from "../components/Executive";
@@ -21,24 +17,24 @@ const Evaluation = lazy(() => import("../components/ModelViews").then(({ Evaluat
 const Clusters = lazy(() => import("../components/KMeansSection").then(({ KMeansSection }) => ({ default: KMeansSection })));
 
 const NAVIGATION = [
-  { name: "Contexto del estudio", links: [
-    { id: "resumen", label: "Resumen ejecutivo", icon: LayoutDashboard },
-    { id: "negocio", label: "Comprensión del negocio", icon: Building2 },
-    { id: "datos", label: "Comprensión de los datos", icon: Database },
-    { id: "preparacion", label: "Preparación y calidad", icon: ShieldCheck },
+  { name: "Territorio", links: [
+    { id: "resumen", label: "Resumen ejecutivo" },
+    { id: "exploratorio", label: "Análisis exploratorio" },
   ] },
-  { name: "Análisis y modelos", links: [
-    { id: "exploratorio", label: "Análisis exploratorio", icon: BarChart3 },
-    { id: "logistica", label: "Regresión logística", icon: Activity },
-    { id: "clasificacion", label: "Árbol de clasificación", icon: GitBranch },
-    { id: "comparacion", label: "Comparación de clasificadores", icon: ChartNoAxesCombined },
-    { id: "regresion", label: "Árbol de regresión municipal", icon: House },
-    { id: "segmentacion", label: "Segmentación K-Means", icon: Network },
+  { name: "Modelos y resultados", links: [
+    { id: "logistica", label: "Regresión logística" },
+    { id: "clasificacion", label: "Árbol de clasificación" },
+    { id: "comparacion", label: "Comparación de clasificadores" },
+    { id: "regresion", label: "Árbol de regresión municipal" },
+    { id: "segmentacion", label: "Segmentación K-Means" },
+    { id: "evaluacion", label: "Evaluación integral" },
+    { id: "hallazgos", label: "Hallazgos y recomendaciones" },
   ] },
-  { name: "Resultados y método", links: [
-    { id: "evaluacion", label: "Evaluación integral", icon: ScanSearch },
-    { id: "hallazgos", label: "Hallazgos y recomendaciones", icon: Globe2 },
-    { id: "metodologia", label: "Reproducibilidad y metodología", icon: BookOpen },
+  { name: "Fuentes y método", links: [
+    { id: "datos", label: "Comprensión de los datos" },
+    { id: "preparacion", label: "Preparación y calidad" },
+    { id: "negocio", label: "Comprensión del negocio" },
+    { id: "metodologia", label: "Reproducibilidad y metodología" },
   ] },
 ] as const;
 
@@ -96,6 +92,7 @@ export default function Dashboard() {
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [fullError, setFullError] = useState("");
   const content = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const previousPage = useRef(page);
   const index = links.findIndex((link) => link.id === page);
   const current = links[index] ?? NAVIGATION[0].links[0];
@@ -112,6 +109,15 @@ export default function Dashboard() {
       document.removeEventListener("fullscreenchange", handleFullscreen);
     };
   }, []);
+
+  useEffect(() => {
+    if (!menu) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setMenu(false); menuButton.current?.focus(); }
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [menu]);
 
   useEffect(() => {
     if (previousPage.current !== page) {
@@ -136,26 +142,25 @@ export default function Dashboard() {
     <a href="#contenido" className="skip-link" onClick={(event) => { event.preventDefault(); content.current?.focus(); }}>Ir al contenido</a>
     {!presenting && <aside id="navegacion" className={"sidebar" + (menu ? " sidebar--open" : "")}>
       <a href="#resumen" className="identity" onClick={() => setMenu(false)}>
-        <span className="identity-icon"><RadioTower size={22} aria-hidden="true" /></span>
-        <span><strong>Team Rocky</strong><small>UNIFRANZ · Minería de Datos</small></span>
+        <strong>Team Rocky</strong><small>UNIFRANZ · Minería de Datos</small>
       </a>
       <nav aria-label="Módulos del dashboard">
         {NAVIGATION.map((group) => <div className="nav-group" key={group.name}>
           <p>{group.name}</p>
-          {group.links.map(({ id, label, icon: Icon }) => <a href={"#" + id} key={id}
+          {group.links.map(({ id, label }) => <a href={"#" + id} key={id}
             aria-current={page === id ? "page" : undefined} onClick={() => setMenu(false)}>
-            <Icon size={17} strokeWidth={1.8} aria-hidden="true" /><span>{label}</span>
+            {label}
           </a>)}
         </div>)}
       </nav>
       <div className="sidebar-footer">
-        <Database size={17} aria-hidden="true" /><div><strong>INE · Censo 2024</strong><span>Departamento de La Paz</span></div>
+        <strong>INE · Censo 2024</strong><span>Departamento de La Paz</span>
       </div>
     </aside>}
     <div className="work-area">
       <header className="topbar">
         <div className="topbar-title">
-          {!presenting && <button type="button" className="button button--subtle menu-toggle"
+          {!presenting && <button ref={menuButton} type="button" className="button button--subtle menu-toggle"
             aria-controls="navegacion" aria-expanded={menu} aria-label={menu ? "Cerrar menú" : "Abrir menú"} onClick={() => setMenu(!menu)}>
             {menu ? <X size={21} /> : <Menu size={21} />}
           </button>}

@@ -11,11 +11,11 @@ import { OutliersSection } from "./OutliersSection";
 import { EmptyState } from "./States";
 
 const indicators = [
-  { key: "algun_internet", label: "Algún Internet", color: "#08766d" },
-  { key: "internet_fijo", label: "Internet fijo", color: "#235e9a" },
-  { key: "internet_movil", label: "Internet móvil", color: "#6956a3" },
-  { key: "sin_internet", label: "Sin Internet", color: "#a84e23" },
-  { key: "sin_especificar", label: "Sin especificar", color: "#65768c" },
+  { key: "algun_internet", label: "Algún Internet", color: "#126850" },
+  { key: "internet_fijo", label: "Internet fijo", color: "#195d91" },
+  { key: "internet_movil", label: "Internet móvil", color: "#64499b" },
+  { key: "sin_internet", label: "Sin Internet", color: "#a34c2e" },
+  { key: "sin_especificar", label: "Sin especificar", color: "#536972" },
 ] as const;
 
 const municipalities = {
@@ -44,19 +44,19 @@ export default function Exploratory({ summary, areas }: { summary: Resumen; area
       Compara modalidades y explora la distribución municipal. Los filtros actúan sobre el ranking, la distribución y la tabla de la selección.
     </ViewTitle>
     <div className="filter-bar" aria-label="Filtros territoriales">
-      <label>Área<select value={area} onChange={(event) => { setArea(event.target.value as AreaFilter); setMunicipality(""); }}>
+      <label><span id="eda-area">Área</span><select aria-labelledby="eda-area" value={area} onChange={(event) => { setArea(event.target.value as AreaFilter); setMunicipality(""); }}>
         <option value="todos">Todas las áreas</option><option value="urbana">Urbana</option><option value="rural">Rural</option>
       </select></label>
-      <label>Provincia<select value={province} onChange={(event) => { setProvince(event.target.value); setMunicipality(""); }}>
+      <label><span id="eda-provincia">Provincia</span><select aria-labelledby="eda-provincia" value={province} onChange={(event) => { setProvince(event.target.value); setMunicipality(""); }}>
         <option value="">Todas las provincias</option>
         {provinceData.data?.items.map((item) => <option key={item.codigo} value={item.codigo}>{item.nombre}</option>)}
       </select></label>
-      <label>Municipio<select value={municipality} disabled={!municipalityData.data} onChange={(event) => setMunicipality(event.target.value)}>
+      <label><span id="eda-municipio">Municipio</span><select aria-labelledby="eda-municipio" value={municipality} disabled={!municipalityData.data} onChange={(event) => setMunicipality(event.target.value)}>
         <option value="">Todos los municipios</option>
         {[...inProvince].sort((a, b) => (a.nombre ?? "").localeCompare(b.nombre ?? "", "es-BO"))
           .map((item) => <option key={item.codigo} value={item.codigo}>{item.nombre}</option>)}
       </select></label>
-      <label>Indicador<select value={metric} onChange={(event) => setMetric(event.target.value as typeof metric)}>
+      <label><span id="eda-indicador">Indicador</span><select aria-labelledby="eda-indicador" value={metric} onChange={(event) => setMetric(event.target.value as typeof metric)}>
         {indicators.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
       </select></label>
       <button type="button" className="button button--subtle" onClick={reset}>Reiniciar filtros</button>
@@ -128,7 +128,7 @@ function MunicipalExploration({ rows, metric, area }: {
     <div className="analysis-split">
       <ChartTools title="Distribución municipal de conectividad" source={"INE · " + source} filename="distribucion-municipal"
         legend={["X: intervalos de porcentaje · Y: número de municipios", "Indicador: " + metric.label]}>
-        <DistributionChart distribution={{ metrica: "internet", area, items: points, mediana: median }} />
+        <DistributionChart distribution={{ metrica: "internet", area, items: points, mediana: median }} color={metric.color} />
       </ChartTools>
       <article className="analysis-card">
         <h2>Una tasa resume un territorio</h2>

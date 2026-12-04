@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { useResource } from "../hooks/useResource";
 import { api } from "../services/api";
 import type { DecisionTreeResponse, LogisticMetrics, LogisticRegressionResponse } from "../types/api";
@@ -6,6 +8,7 @@ import { AwaitData, ChartTools, DataTable, decimal, Evidence, percentage, ViewTi
 import { DecisionTreeSection } from "./DecisionTreeSection";
 import { LogisticRegressionSection } from "./LogisticRegressionSection";
 import { RegressionTreeSection } from "./RegressionTreeSection";
+import { randomROC, rocPoints } from "./ClassifierDiagnostics";
 
 const models = [
   { key: "accuracy", name: "Accuracy" }, { key: "precision", name: "Precision" },
@@ -15,8 +18,8 @@ const models = [
 export function LogisticView() {
   const resource = useResource(api.regresionLogistica);
   return <>
-    <ViewTitle phase="Regresión logística" title="Las características de la vivienda ayudan a discriminar el acceso">
-      El modelo estima la probabilidad de que una vivienda TIC con respuesta determinada tenga acceso a Internet.
+    <ViewTitle phase="Regresión logística" title="Qué señales distinguen el acceso a Internet">
+      Regresión logística · Una vivienda TIC con respuesta determinada.
     </ViewTitle>
     <AwaitData resource={resource}>{(model) => <>
       <LogisticRegressionSection model={model} />
@@ -32,8 +35,8 @@ export function LogisticView() {
 export function TreeView() {
   const resource = useResource(api.arbolClasificacion);
   return <>
-    <ViewTitle phase="Árbol de clasificación" title="Las reglas del árbol explican cómo cambia una predicción">
-      Las divisiones combinan características censales para distinguir viviendas con y sin algún acceso.
+    <ViewTitle phase="Árbol de clasificación" title="Cómo cambian los errores al variar el umbral">
+      Árbol de clasificación · Viviendas con y sin algún acceso.
     </ViewTitle>
     <AwaitData resource={resource}>{(model) => <>
       <DecisionTreeSection model={model} />
@@ -63,25 +66,29 @@ export function ComparisonView() {
 }
 
 function ClassifierComparison({ logistic, tree }: { logistic: LogisticRegressionResponse; tree: DecisionTreeResponse }) {
+  const [selection, setSelection] = useState<"ambos" | "logistica" | "arbol">("ambos");
   const checks = Object.values(tree.verificacion_comparabilidad);
   if (!checks.length || checks.some((passed) => !passed) || logistic.umbral_principal !== tree.umbral_estandar) {
     return <div className="callout" role="alert"><strong>Los artefactos no confirman un protocolo comparable</strong><p>Consulta los resultados individuales y revisa las particiones y el umbral antes de comparar.</p></div>;
   }
   const ticks = [0, 0.25, 0.5, 0.75, 1];
-  const points = (model: LogisticRegressionResponse | DecisionTreeResponse) =>
-    model.roc.puntos.map((row) => ({ x: row.fpr, y: row.tpr }));
+  const series = [
+    ...(selection !== "arbol" ? [{ name: "Regresión logística", points: rocPoints(logistic.roc), color: "#195d91" }] : []),
+    ...(selection !== "logistica" ? [{ name: "Árbol de decisión", points: rocPoints(tree.roc), color: "#a34c2e", dash: "5 3" }] : []),
+    randomROC,
+  ];
   return <>
     <article className="analysis-card">
       <div className="card-heading"><h2>Las curvas ROC muestran una discriminación similar</h2>
         <span className="context-chip">{formatNumber(tree.particion.test)} viviendas de prueba</span></div>
+      <div className="segment-controls" role="group" aria-label="Series visibles en las curvas ROC">
+        {([["ambos", "Ambos"], ["logistica", "Regresión logística"], ["arbol", "Árbol de decisión"]] as const).map(([key, label]) =>
+          <button key={key} className="button" type="button" aria-pressed={selection === key} onClick={() => setSelection(key)}>{label}</button>)}
+      </div>
       <ChartTools title="Curvas ROC de ambos clasificadores" filename="comparacion-roc"
         source="INE · results/modelado/metricas_regresion_logistica.json y metricas_arbol_clasificacion.json">
-        <XYPlot title="Curvas ROC de ambos clasificadores" xTicks={ticks} yTicks={ticks} xLabel="Tasa de falsos positivos" yLabel="Tasa de verdaderos positivos"
-          series={[
-            { name: "Regresión logística", points: points(logistic), color: "#08766d" },
-            { name: "Árbol de decisión", points: points(tree), color: "#a84e23" },
-            { name: "Referencia al azar", points: [{ x: 0, y: 0 }, { x: 1, y: 1 }], color: "#52677d", kind: "reference" },
-          ]} />
+        <XYPlot key={selection} title="Curvas ROC de ambos clasificadores" xTicks={ticks} yTicks={ticks}
+          xLabel="Tasa de falsos positivos" yLabel="Tasa de verdaderos positivos" series={series} />
       </ChartTools>
       <p className="insight-line">ROC-AUC en prueba: {decimal(logistic.roc.auc_test, 3)} para logística y {decimal(tree.roc.auc_test, 3)} para el árbol. Una diferencia descriptiva no prueba superioridad general.</p>
       <Evidence result="results/modelado/comparacion_modelos_clasificacion.csv · métricas JSON H3.1 y H3.2"
@@ -99,7 +106,7 @@ function ClassifierComparison({ logistic, tree }: { logistic: LogisticRegression
           row[0] === "ROC-AUC" ? decimal(Number(row[column]), 4) : percentage(Number(row[column]) * 100)} />
     <div className="analysis-split">
       <article className="analysis-card"><h2>Logística para leer asociaciones</h2><p>Los odds ratios permiten interpretar términos ajustados. La forma del modelo puede simplificar interacciones complejas.</p><a href="#logistica">Consultar regresión logística</a></article>
-      <article className="analysis-card"><h2>Árbol para explicar rutas de decisión</h2><p>Las divisiones describen combinaciones de características. La complejidad puede disminuir la estabilidad de las reglas entre muestras.</p><a href="#clasificacion">Consultar árbol de clasificación</a></article>
+      <article className="analysis-card"><h2>Árbol para explicar rutas de decisión</h2><p>Las divisiones combinan características. Las reglas pueden variar con la muestra.</p><a href="#clasificacion">Consultar árbol de clasificación</a></article>
     </div>
   </>;
 }
@@ -113,8 +120,6 @@ export function RegressionView() {
     <AwaitData resource={resource}>{(model) => {
       const reduction = model.baseline.metricas_test.mae > 0 ?
         (1 - model.metricas.test.mae / model.baseline.metricas_test.mae) * 100 : null;
-      const maxResidual = Math.max(...model.real_vs_predicho.map((item) => Math.abs(item.error)));
-      const bound = Math.max(5, Math.ceil(maxResidual / 5) * 5);
       return <>
         <div className="headline-kpis headline-kpis--three">
           <article><div className="kpi-label">MAE del árbol · variante {model.seleccion_features.variante}</div><strong>{decimal(model.metricas.test.mae, 3)} pp</strong><span>{model.particion.test} municipios de prueba</span></article>
@@ -126,20 +131,6 @@ export function RegressionView() {
           headers={["Variante", "MSE CV (pp²)", "Desviación (pp²)", "Selección"]}
           rows={model.comparacion_features.map((variant) => [variant.variante, variant.best_mse_cv, variant.std_mse_cv, variant.seleccionada ? "Oficial" : "Evaluada"])}
           formatted={(row, col) => col === 1 || col === 2 ? decimal(Number(row[col]), 3) : row[col]} />
-        <article className="analysis-card">
-          <h2>Los residuos muestran dónde el modelo subestima el acceso</h2>
-          <ChartTools title="Residuos por valor predicho" source="INE · results/modelado/predicciones_arbol_regresion_test.csv" filename="h33-residuos">
-            <XYPlot title="Residuos por valor predicho" xLabel="Acceso predicho (%)" yLabel="Residuo (pp)"
-              xTicks={[0, 25, 50, 75, 100]} yTicks={[-bound, -bound / 2, 0, bound / 2, bound]}
-              series={[
-                { name: "Municipios de test", kind: "dots", color: "#08766d", points: model.real_vs_predicho.map((row) => ({
-                  x: row.valor_predicho, y: row.error, label: row.municipio + " · " + decimal(row.error) + " pp",
-                })) },
-                { name: "Residuo cero", kind: "reference", color: "#586c81", points: [{ x: 0, y: 0 }, { x: 100, y: 0 }] },
-              ]} />
-          </ChartTools>
-          <p className="insight-line">El residuo es real menos predicho. Los puntos positivos identifican municipios para los que se estimó una tasa menor que la observada.</p>
-        </article>
         <Evidence result="results/modelado/metricas_arbol_regresion.json · results/modelado/predicciones_arbol_regresion_test.csv"
           method="Árbol de regresión variante oficial y DummyRegressor · scripts/entrenar_arbol_regresion.py"
           denominator={formatNumber(model.registros.municipios) + " municipios; " + model.particion.test + " en prueba. El objetivo es una tasa del universo TIC municipal."}
@@ -159,15 +150,15 @@ export function EvaluationView() {
       Accuracy, R² y silueta tienen interpretaciones distintas. La elección comienza por la unidad de análisis y el objetivo.
     </ViewTitle>
     <div className="story-grid evaluation-grid">
-      <article className="analysis-card"><p className="eyebrow">Una vivienda</p><h2>Clasificar el acceso</h2>
+      <article className="analysis-card"><h2>Clasificar el acceso</h2>
         <AwaitData resource={tree}>{(data) => <strong className="large-number">{decimal(data.metricas.test.roc_auc, 3)} <small>ROC-AUC del árbol</small></strong>}</AwaitData>
         <p>Objetivo binario Sí/No. ROC-AUC mide discriminación. Precision, Recall y F1 interpretan errores a un umbral.</p>
         <p>Sirve para estudiar perfiles de viviendas. La prueba aleatoria limita la evaluación de generalización territorial.</p><a href="#comparacion">Comparar clasificadores</a></article>
-      <article className="analysis-card"><p className="eyebrow">Un municipio</p><h2>Estimar una tasa</h2>
+      <article className="analysis-card"><h2>Estimar una tasa municipal</h2>
         <AwaitData resource={regression}>{(data) => <strong className="large-number">{decimal(data.metricas.test.mae, 3)} <small>pp de MAE</small></strong>}</AwaitData>
-        <p>Objetivo continuo. MAE y RMSE miden error en puntos porcentuales. R² compara el ajuste con la variación del objetivo.</p>
+        <p>MAE y RMSE miden error en puntos porcentuales. R² compara el ajuste con la variación de la tasa.</p>
         <p>Sirve como referencia municipal y para analizar residuos. La prueba contiene pocos municipios.</p><a href="#regresion">Revisar errores territoriales</a></article>
-      <article className="analysis-card"><p className="eyebrow">Un municipio</p><h2>Identificar perfiles</h2>
+      <article className="analysis-card"><h2>Identificar perfiles municipales</h2>
         <AwaitData resource={clusters}>{(data) => <strong className="large-number">{decimal(data.silueta_media, 3)} <small>de silueta</small></strong>}</AwaitData>
         <p>Sin objetivo etiquetado. La silueta evalúa la separación interna, mientras que la inercia describe la dispersión en cada grupo.</p>
         <p>Sirve para explorar municipios similares. Los perfiles dependen de las variables y la escala.</p><a href="#segmentacion">Revisar perfiles</a></article>

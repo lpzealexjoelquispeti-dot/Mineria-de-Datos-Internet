@@ -52,6 +52,7 @@ export function exportChart(element: SVGSVGElement, filename: string, title: str
   graphic.setAttribute("height", String(height));
   graphic.setAttribute("font-family", "Arial, sans-serif");
   graphic.querySelectorAll("[tabindex]").forEach((item) => item.removeAttribute("tabindex"));
+  graphic.querySelectorAll("[data-inspection]").forEach((item) => item.remove());
   graphic.querySelectorAll(".recharts-label-list text").forEach((item) => item.setAttribute("font-size", "13"));
   file.append(graphic);
   legend.forEach((item, index) => label(item, height + 69 + index * 21, 14));

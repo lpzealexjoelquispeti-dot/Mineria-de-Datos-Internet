@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, Database, FileCheck2, Goal, MapPinned, Network, ScanSearch } from "lucide-react";
+import { BookOpen } from "lucide-react";
 
 import { useResource } from "../hooks/useResource";
 import { api } from "../services/api";
@@ -10,26 +10,21 @@ import { FindingsSection } from "./FindingsSection";
 
 export function BusinessSection() {
   return <>
-    <ViewTitle phase="Comprensión del negocio" title="¿Dónde importa mirar con más detalle?">
-      El proyecto estudia cómo se distribuye el acceso a Internet en La Paz y qué aporta cada técnica para orientar el diagnóstico territorial.
+    <ViewTitle phase="Comprensión del negocio" title="Qué pregunta responde la demostración">
+      ¿Cómo varía el acceso a Internet en La Paz entre áreas y municipios?
     </ViewTitle>
-    <div className="story-grid">
-      {[
-        { icon: Goal, title: "Pregunta del estudio", text: "Determinar qué tan extendido está el acceso fijo y móvil y cómo cambia entre áreas urbanas, rurales y municipios." },
-        { icon: ScanSearch, title: "Decisiones que informa", text: "Priorizar la revisión de territorios con menor cobertura y elegir el análisis adecuado según si interesa una vivienda, una tasa municipal o un grupo de municipios." },
-        { icon: MapPinned, title: "Alcance territorial", text: "Departamento de La Paz, Bolivia. El INE registra acceso declarado en el Censo de Población y Vivienda 2024." },
-      ].map(({ icon: Icon, title, text }) => <article className="analysis-card story-card" key={title}>
-        <Icon aria-hidden="true" /><h2>{title}</h2><p>{text}</p>
-      </article>)}
+    <div className="analysis-split">
+      <article className="analysis-card"><h2>Comparación territorial</h2><p>Identifica qué modalidad y qué área concentran la menor cobertura declarada.</p><a href="#exploratorio">Abrir el análisis exploratorio</a></article>
+      <article className="analysis-card"><h2>Unidades de análisis</h2><p>Usa las predicciones de viviendas para clasificación y las tasas municipales para regresión y segmentación.</p><a href="#evaluacion">Contrastar las tres técnicas</a></article>
     </div>
-    <div className="callout"><strong>Cómo leer la evidencia</strong><p>La cobertura es una condición observada en 2024. Para explicar causas o diseñar intervenciones se requieren mediciones de infraestructura, costos, continuidad y calidad del servicio.</p></div>
+    <details className="evidence"><summary>Alcance de la evidencia</summary><p>El INE registra acceso declarado en 2024. Para explicar causas se requieren mediciones de infraestructura, costos, continuidad y calidad del servicio.</p></details>
   </>;
 }
 
 export function DataSection({ preparation = false }: { preparation?: boolean }) {
   const inputs = useResource(api.preparacion);
-  const metadata = useResource(api.metadata);
-  const quality = useResource(api.calidad);
+  const metadata = useResource(api.metadata, !preparation);
+  const quality = useResource(api.calidad, preparation);
   return <>
     <ViewTitle phase={preparation ? "Preparación y calidad" : "Comprensión de los datos"}
       title={preparation ? "Del archivo censal a cuatro bases comparables" : "Una vivienda censada es el punto de partida"}>
@@ -37,12 +32,12 @@ export function DataSection({ preparation = false }: { preparation?: boolean }) 
     </ViewTitle>
     <AwaitData resource={inputs}>{(data) => <>
       <ol className="pipeline" aria-label="Flujo de preparación">
-        {[
-          { icon: Database, label: "Original nacional", count: data.registros_nacionales, text: data.columnas_originales + " columnas de Vivienda" },
-          { icon: MapPinned, label: "Selección de La Paz", count: data.registros_lapaz, text: data.variables_seleccionadas.length + " variables seleccionadas" },
-          { icon: FileCheck2, label: "Universo TIC", count: data.universo_tic, text: formatNumber(data.fuera_universo) + " filas fuera del universo" },
-          { icon: Network, label: "Clasificación / agregación", count: data.clasificacion_validos, text: "Viviendas Sí/No · " + formatNumber(data.municipios) + " municipios para H3.3 y H4.1" },
-        ].map(({ icon: Icon, label, count, text }) => <li key={label}><Icon size={22} aria-hidden="true" />
+      {[
+          { label: "Original nacional", count: data.registros_nacionales, text: data.columnas_originales + " columnas de Vivienda" },
+          { label: "Selección de La Paz", count: data.registros_lapaz, text: data.variables_seleccionadas.length + " variables seleccionadas" },
+          { label: "Universo TIC", count: data.universo_tic, text: formatNumber(data.fuera_universo) + " filas fuera del universo" },
+          { label: "Clasificación / agregación", count: data.clasificacion_validos, text: "Viviendas Sí/No · " + formatNumber(data.municipios) + " municipios para H3.3 y H4.1" },
+        ].map(({ label, count, text }) => <li key={label}>
           <h2>{label}</h2><strong>{formatNumber(count)}</strong><p>{text}</p>
         </li>)}
       </ol>
@@ -73,8 +68,8 @@ export function DataSection({ preparation = false }: { preparation?: boolean }) 
       <Evidence result="results/tablas/faltantes.csv · results/resumen_eda.json" method="Controles de calidad y clasificación de respuestas · src/pipeline.py"
         denominator="Registros departamentales para controles de base y viviendas TIC para respuestas" limitation="Un valor sin especificar se conserva como categoría en el EDA." ids="EDA-no_respuesta" />
     </>}</AwaitData> : <AwaitData resource={metadata}>{(data) => <>
-      <div className="callout"><strong>Fuente oficial · {data.censo}</strong><p>{data.proceso}</p>
-        <a href="https://cpv2024.ine.gob.bo/index.php/principal/descargas/" rel="noreferrer">Portal de descargas del INE</a></div>
+      <details className="evidence"><summary>Fuente oficial · {data.censo}</summary><p>{data.proceso}</p>
+        <a href="https://cpv2024.ine.gob.bo/index.php/principal/descargas/" rel="noreferrer">Portal de descargas del INE</a></details>
       <DataTable title="Diccionario de variables seleccionadas" filename="diccionario-variables-censo"
         headers={["Variable", "Descripción", "Códigos o rango", "Fuente documental"]}
         rows={data.descripcion_variables.map((row) => [row.nombre, row.descripcion, row.codigos_o_rango, row.fuente])} />
@@ -117,7 +112,6 @@ export function MethodSection() {
     <ViewTitle phase="Reproducibilidad y metodología" title="De cada cifra a su archivo de origen">
       La matriz vincula los resultados con la fuente censal, el proceso responsable, la unidad de análisis y sus límites.
     </ViewTitle>
-    <ol className="crisp-steps">{phases.map(([phase, description]) => <li key={phase}><strong>{phase}</strong><span>{description}</span></li>)}</ol>
     <AwaitData resource={matrix}>{({ origen, items }) => {
       const filter = term.toLocaleLowerCase("es-BO");
       const visible = items.filter((row) => (row.id + " " + row.hallazgo + " " + row.tecnica).toLocaleLowerCase("es-BO").includes(filter));
@@ -133,22 +127,33 @@ export function MethodSection() {
         </div>
         {active && <TraceDetail row={active} />}
         <DataTable title="Matriz de resultados verificados" filename="matriz-resultados"
-          headers={["ID", "Hallazgo", "Valor", "Unidad", "Técnica", "Fuente", "Proceso", "Artefacto", "Gráfico", "Interpretación", "Limitaciones", "Generación"]}
-          rows={visible.map((row) => [row.id, row.hallazgo, row.valor, row.unidad, row.tecnica, row.fuente,
-            row.responsable, row.resultado, row.grafico, row.interpretacion, row.limitaciones, row.generado_en])} />
+          headers={["ID", "Hallazgo", "Valor", "Unidad", "Técnica"]}
+          rows={visible.map((row) => [row.id, row.hallazgo, row.valor, row.unidad, row.tecnica])}
+          formatted={(row, col) => col === 0 ? <button type="button" className="trace-row"
+            aria-pressed={row[0] === active?.id} onClick={() => {
+              setSelectedId(String(row[0]));
+              document.getElementById("traza-activa")?.focus();
+            }}>{row[0]}</button> : col === 2 ? Number(row[col]).toLocaleString("es-BO", { maximumFractionDigits: 4 }) : row[col]}
+          exportData={{
+            headers: ["ID", "Hallazgo", "Valor", "Unidad", "Técnica", "Fuente", "Proceso", "Artefacto", "Gráfico", "Interpretación", "Limitaciones", "Generación"],
+            rows: visible.map((row) => [row.id, row.hallazgo, row.valor, row.unidad, row.tecnica, row.fuente,
+              row.responsable, row.resultado, row.grafico, row.interpretacion, row.limitaciones, row.generado_en]),
+          }} />
       </>;
     }}</AwaitData>
-    <div className="callout"><BookOpen size={19} aria-hidden="true" /><strong>Reproducir desde los originales verificados</strong>
-      <p>Ejecuta <code>python -m scripts.reproducir_proyecto --id entrega</code>. Los resultados de esa ejecución se guardan aparte. El dashboard carga archivos procesados y la CI usa los agregados versionados.</p></div>
+    <details className="evidence"><summary><BookOpen size={17} aria-hidden="true" /> CRISP-DM y reproducción</summary>
+      <ol className="crisp-steps">{phases.map(([phase, description]) => <li key={phase}><strong>{phase}</strong><span>{description}</span></li>)}</ol>
+      <p>Ejecuta <code>python -m scripts.reproducir_proyecto --id entrega</code> para regenerar los resultados.</p>
+    </details>
   </>;
 }
 
 function TraceDetail({ row }: { row: EvidenceRow }) {
-  return <article className="analysis-card trace-detail">
-    <p className="eyebrow">{row.id} · {row.fase}</p><h2>{row.hallazgo}</h2>
+  return <article className="analysis-card trace-detail" id="traza-activa" tabIndex={-1}>
+    <h2>{row.hallazgo}</h2>
     <strong className="large-number">{Number.isInteger(row.valor) ? formatNumber(row.valor) : decimal(row.valor, 4)} <small>{row.unidad}</small></strong>
-    <dl><dt>Técnica</dt><dd>{row.tecnica}</dd><dt>Fuente</dt><dd>{row.fuente}</dd><dt>Proceso</dt><dd>{row.responsable}</dd>
-      <dt>Resultado</dt><dd><code>{row.resultado}</code></dd><dt>Unidad y lectura</dt><dd>{row.interpretacion}</dd>
+    <dl><dt>Identificador</dt><dd>{row.id} · {row.fase}</dd><dt>Técnica</dt><dd>{row.tecnica}</dd><dt>Fuente</dt><dd>{row.fuente}</dd><dt>Proceso</dt><dd>{row.responsable}</dd>
+      <dt>Resultado</dt><dd><code>{row.resultado}</code></dd><dt>Gráfico</dt><dd>{row.grafico}</dd><dt>Unidad y lectura</dt><dd>{row.interpretacion}</dd>
       <dt>Limitaciones</dt><dd>{row.limitaciones}</dd><dt>Generación</dt><dd>{row.generado_en ? formatDate(row.generado_en) : "Sin fecha registrada en el artefacto"}</dd></dl>
   </article>;
 }
