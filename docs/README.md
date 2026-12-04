@@ -10,6 +10,7 @@
 | Universo TIC y brecha departamental urbano-rural | `outputs/resumen_eda.json`, `outputs/tablas/areas.csv` | `python -m src.pipeline` |
 | Regresión logística y árbol de clasificación | `outputs/modelado/comparacion_modelos_clasificacion.csv` | `python scripts/entrenar_regresion_logistica.py` y `python scripts/entrenar_arbol_clasificacion.py` |
 | Árbol de regresión y predictor base municipal | `outputs/modelado/comparacion_baseline_arbol_regresion.csv` | `python scripts/entrenar_arbol_regresion.py` |
+| Validación complementaria con provincias reservadas | `outputs/validacion_provincial/` | `python -m src.validacion_provincial` |
 | Segmentación municipal de referencia | `outputs/modelado/kmeans_evaluacion.csv` | `notebooks/H4_1_KMeans_Internet_LaPaz.ipynb` |
 | Prioridades territoriales y sensibilidad del indicador | `outputs/priorizacion/` | `python -m src.priorizacion_municipal` |
 | Estabilidad de K-Means y perfiles de los otros 85 municipios | `outputs/estabilidad_kmeans/` | `python -m src.estabilidad_kmeans` |

@@ -272,6 +272,25 @@ python -m pytest -q tests
 
 **Limitaciones:** hay muchas menos observaciones que en los modelos individuales. Cada municipio pesa una vez, sin ponderar viviendas, y la evaluación depende de una única partición pequeña; la desviación CV no es un intervalo de confianza. No se modela dependencia espacial. La media de habitaciones A aproxima la categoría ocho o más; B evita esa aproximación pero agrupa la cantidad en dos categorías. La selección A/B puede volver optimista el mejor MSE CV; el test reservado es la evaluación externa a esa selección. Las tasas de equipamiento dependen de respuestas determinadas. Son asociaciones territoriales de acceso declarado en 2024, sin inferencia causal ni individual (riesgo de falacia ecológica). No se garantiza generalización a otros departamentos, años, países ni condiciones futuras.
 
+### Validación con provincias reservadas
+
+El [notebook de validación provincial](notebooks/Validacion_Provincial_Internet_LaPaz.ipynb)
+complementa la partición municipal aleatoria. Usa el dataset municipal de
+H3_3 y el catálogo geográfico del EDA. En cada iteración reserva todos los
+municipios de una provincia. Selecciona la variante de habitaciones, la
+profundidad y el tamaño mínimo de hoja mediante validación cruzada agrupada
+solo con las provincias de entrenamiento.
+
+```bash
+python -m src.validacion_provincial
+```
+
+En `outputs/validacion_provincial/` se guardan una predicción por municipio,
+los ajustes elegidos, el MAE por provincia y la comparación con la media
+de entrenamiento. El resumen incluye un promedio que da el mismo peso a
+cada municipio y otro que da el mismo peso a cada provincia. La evaluación
+corresponde al Censo 2024 del departamento de La Paz.
+
 ## H4_1 · Segmentación municipal con K-Means
 
 El notebook agrupa los municipios de La Paz según los porcentajes de viviendas con Internet fijo y móvil del Censo 2024. Lee la tabla del EDA incluida en el repositorio (`outputs/tablas/municipios.csv`), por lo que se puede ejecutar desde un clon nuevo con las dependencias de `requirements.txt`. [Abrir el notebook H4_1](notebooks/H4_1_KMeans_Internet_LaPaz.ipynb)
