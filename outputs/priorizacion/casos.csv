@@ -1,0 +1,4 @@
+municipio_codigo,municipio,universo,algun_no,algun_sin_especificar,validos_algun,pct_sin_internet,pct_sin_especificar,pct_sin_internet_determinadas,puesto_por_tasa,puesto_por_cantidad,puesto_entre_determinadas,cambio_puesto_por_denominador,diferencia_puestos_tasa_cantidad,cambio,criterio,siguiente_paso
+20105,El Alto,297898,41606,5700,292198,13.966525455021518,1.913406602259834,14.238974941649156,86,1,86,0,85,,Mayor cantidad de viviendas sin Internet,Identificar zonas internas que concentran más viviendas sin acceso.
+20502,Ayata,3494,2401,243,3251,68.71780194619348,6.954779622209502,73.85419870808983,1,39,1,0,-38,,Mayor tasa entre los otros municipios,Revisar infraestructura y disponibilidad local con fuentes complementarias.
+21302,Umala,3921,1839,242,3679,46.90130068859985,6.171894924764091,49.98640935036695,48,52,42,6,-4,6.0,Mayor cambio por denominador entre los casos restantes,Contrastar el patrón de respuestas sin especificar antes de priorizar.
