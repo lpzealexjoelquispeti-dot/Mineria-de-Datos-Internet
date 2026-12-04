@@ -29,9 +29,11 @@ def verificar_archivos(files: dict[str, Path], previous: dict[str, Any] | None =
     return result
 
 
-def verificar_fuentes_censo(project_root: Path, guardar: bool = True) -> dict[str, Any]:
-    files = {name: project_root / "Base de datos CSV" / name for name in SOURCE_NAMES}
-    current = verificar_archivos(files, root=project_root)
+def verificar_fuentes_censo(project_root: Path, guardar: bool = True,
+                            source_dir: Path | None = None) -> dict[str, Any]:
+    directory = source_dir if source_dir is not None else project_root / "Base de datos CSV"
+    files = {name: directory / name for name in SOURCE_NAMES}
+    current = verificar_archivos(files, root=directory.parent)
     # Ambas referencias son previas, reales y locales; no se inventan hashes.
     references = (project_root / MANIFEST_PATH, project_root / "outputs/resumen_eda.json")
     for reference in references:

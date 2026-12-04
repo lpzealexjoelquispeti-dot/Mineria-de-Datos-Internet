@@ -285,8 +285,8 @@ export interface RegressionTreeResponse {
   unidad_analisis: "Municipio";
   target: { nombre: string; indicador_eda: string; definicion: string; nota_leakage: string };
   variables_utilizadas: Array<{ variable: string; descripcion: string }>;
-  seleccion_features: { variante: "A" | "B"; variables: string[]; motivo: string };
-  comparacion_features: Array<{ variante: "A" | "B"; best_mse_cv: number; std_mse_cv: number; seleccionada: boolean }>;
+  seleccion_features: { variante: "A" | "B" | "C"; variables: string[]; motivo: string };
+  comparacion_features: Array<{ variante: "A" | "B" | "C"; best_mse_cv: number; std_mse_cv: number; seleccionada: boolean }>;
   registros: {
     municipios: number;
     estadisticos_target: { minimo: number; maximo: number; promedio: number; mediana: number };

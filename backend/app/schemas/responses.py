@@ -203,7 +203,7 @@ class RegressionMetricsDifference(BaseModel):
 
 
 class RegressionFeatureSelection(BaseModel):
-    variante: Literal["A", "B"]
+    variante: Literal["A", "B", "C"]
     variables: list[str]
     criterio: str
     diferencia_mse_b_menos_a: float
@@ -215,7 +215,7 @@ class RegressionFeatureSelection(BaseModel):
 
 
 class RegressionFeatureComparison(BaseModel):
-    variante: Literal["A", "B"]
+    variante: Literal["A", "B", "C"]
     variables: list[str]
     best_mse_cv: float = Field(ge=0)
     std_mse_cv: float = Field(ge=0)

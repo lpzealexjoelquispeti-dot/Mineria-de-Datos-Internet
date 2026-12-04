@@ -264,8 +264,8 @@ def format_decimal(value: Any) -> str:
     return f"{float(value):.2f}".replace(".", ",")
 
 
-def build_outputs(root: Path, from_cache: bool = False) -> None:
-    source_dir = root / "Base de datos CSV"
+def build_outputs(root: Path, from_cache: bool = False, source_dir: Path | None = None) -> None:
+    source_dir = source_dir if source_dir is not None else root / "Base de datos CSV"
     output_dir = root / "outputs"
     tables_dir = output_dir / "tablas"
     tables_dir.mkdir(parents=True, exist_ok=True)

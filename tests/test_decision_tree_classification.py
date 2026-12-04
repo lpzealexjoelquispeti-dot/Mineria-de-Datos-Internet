@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import joblib
 import numpy as np
 import pandas as pd
@@ -13,8 +16,26 @@ from src.decision_tree_classification import (
     crear_pipeline,
     evaluar_modelo,
     obtener_importancias,
+    registros_importancia,
 )
 from src.logistic_regression import crear_target, dividir_train_test
+
+
+def test_importancias_numericas_sin_categoria_y_json_estricto():
+    table = pd.DataFrame([{"variable_original": "tot_pers", "categoria": np.nan,
+                           "categoria_codigo": np.nan, "importancia": 0.125}])
+    row, = json.loads(json.dumps(registros_importancia(table), allow_nan=False))
+    assert row == {"variable_original": "tot_pers", "categoria": None,
+                   "categoria_codigo": None, "importancia": 0.125}
+
+    def invalid(value):
+        raise ValueError(f"Constante JSON no permitida: {value}")
+
+    path = Path(__file__).resolve().parents[1] / "outputs/modelado/metricas_arbol_clasificacion.json"
+    artifact = json.loads(path.read_text(encoding="utf-8"), parse_constant=invalid)
+    missing = [record for record in artifact["importancia_variables"]["transformadas"] if record["categoria"] is None]
+    assert {record["variable_original"] for record in missing} == {"tot_pers", "v13_habitac"}
+    assert all(record["categoria_codigo"] is None for record in missing)
 
 
 def synthetic_dataset(rows: int = 120) -> tuple[pd.DataFrame, pd.Series]:
