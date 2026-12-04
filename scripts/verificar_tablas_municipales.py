@@ -6,7 +6,7 @@ from math import isclose
 from pathlib import Path
 
 
-OUTPUTS = Path(__file__).resolve().parents[1] / "outputs"
+RESULTS = Path(__file__).resolve().parents[1] / "results"
 MODALIDADES = ("fijo", "movil", "algun")
 RESPUESTAS = ("si", "no", "sin_especificar")
 CONTEOS = ("universo",) + tuple(
@@ -94,7 +94,7 @@ def verificar_tablas(outputs):
 
 if __name__ == "__main__":
     try:
-        municipios, viviendas, areas, tamanos = verificar_tablas(OUTPUTS)
+        municipios, viviendas, areas, tamanos = verificar_tablas(RESULTS)
     except (OSError, KeyError, TypeError, ValueError) as error:
         raise SystemExit(f"Error de validación: {error}") from error
 

@@ -25,8 +25,10 @@ export function ProvincialDetail({ provinces }: { provinces: ProvincialError[] }
       <div className="model-card__heading">
         <h3>Predicciones por municipio</h3>
         <div className="filter-bar">
-          <label>Provincia
-            <select value={selected} onChange={(event) => setSelection(event.target.value)}>
+          <label>
+            <span id="provincial-detail-label">Provincia</span>
+            <select aria-labelledby="provincial-detail-label" value={selected}
+              onChange={(event) => setSelection(event.target.value)}>
               {options.map((province) => (
                 <option value={province.provincia_codigo} key={province.provincia_codigo}>
                   {province.provincia} ({province.municipios})

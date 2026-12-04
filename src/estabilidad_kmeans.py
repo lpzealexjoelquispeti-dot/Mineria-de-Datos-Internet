@@ -12,7 +12,7 @@ from sklearn.preprocessing import RobustScaler, StandardScaler
 from threadpoolctl import threadpool_limits
 
 
-OUTPUTS = Path(__file__).resolve().parents[1] / "outputs"
+OUTPUTS = Path(__file__).resolve().parents[1] / "results"
 CODIGO = "municipio_codigo"
 VARIABLES = ["pct_fijo", "pct_movil"]
 EXTREMOS = {"20101", "20105"}

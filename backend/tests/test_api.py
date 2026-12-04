@@ -30,7 +30,7 @@ async def test_health() -> None:
 @pytest.mark.anyio
 async def test_resumen_uses_processed_results() -> None:
     raw = json.loads(
-        (Path(__file__).resolve().parents[2] / "outputs" / "resumen_eda.json").read_text(
+        (Path(__file__).resolve().parents[2] / "results" / "resumen_eda.json").read_text(
             encoding="utf-8"
         )
     )
@@ -47,7 +47,7 @@ async def test_resumen_uses_processed_results() -> None:
 @pytest.mark.anyio
 async def test_conectividad_area_partitions_universe() -> None:
     raw = json.loads(
-        (Path(__file__).resolve().parents[2] / "outputs" / "resumen_eda.json").read_text(
+        (Path(__file__).resolve().parents[2] / "results" / "resumen_eda.json").read_text(
             encoding="utf-8"
         )
     )
@@ -64,7 +64,7 @@ async def test_regresion_logistica_uses_saved_results_without_leakage() -> None:
     raw = json.loads(
         (
             Path(__file__).resolve().parents[2]
-            / "outputs"
+            / "results"
             / "modelado"
             / "metricas_regresion_logistica.json"
         ).read_text(encoding="utf-8")
@@ -91,7 +91,7 @@ async def test_regresion_logistica_uses_saved_results_without_leakage() -> None:
 async def test_arbol_clasificacion_uses_saved_real_results() -> None:
     root = Path(__file__).resolve().parents[2]
     raw = json.loads(
-        (root / "outputs" / "modelado" / "metricas_arbol_clasificacion.json").read_text(
+        (root / "results" / "modelado" / "metricas_arbol_clasificacion.json").read_text(
             encoding="utf-8"
         )
     )
@@ -105,7 +105,7 @@ async def test_arbol_clasificacion_uses_saved_real_results() -> None:
     assert abs(body["importancia_variables"]["suma_agregada"] - 1) < 1e-8
     assert all(body["verificacion_comparabilidad"].values())
 
-    with (root / "outputs" / "modelado" / "comparacion_modelos_clasificacion.csv").open(
+    with (root / "results" / "modelado" / "comparacion_modelos_clasificacion.csv").open(
         encoding="utf-8", newline=""
     ) as file:
         comparison_csv = list(csv.DictReader(file))

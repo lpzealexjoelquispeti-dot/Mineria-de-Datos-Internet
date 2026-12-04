@@ -383,6 +383,31 @@ def guardar_visualizacion_arbol(pipeline: Pipeline, path: Path) -> None:
     figure.tight_layout()
     figure.savefig(path, dpi=180, bbox_inches="tight")
     plt.close(figure)
+    exportar_niveles_arbol(pipeline, path.with_suffix(".json"))
+
+
+def exportar_niveles_arbol(pipeline: Pipeline, path: Path) -> None:
+    """Serializa la vista de niveles 0–3 desde un árbol ajustado."""
+    model = pipeline.named_steps["modelo"]
+    tree = model.tree_
+    features = pipeline.named_steps["preprocesador"].get_feature_names_out()
+
+    def node(index: int, depth: int) -> dict[str, Any]:
+        left, right = int(tree.children_left[index]), int(tree.children_right[index])
+        split = left >= 0
+        return {
+            "id": index,
+            "nivel": depth,
+            "variable": str(features[tree.feature[index]]) if split else None,
+            "umbral": float(tree.threshold[index]) if split else None,
+            "casos_train": int(tree.n_node_samples[index]),
+            "clase_mayoritaria": int(model.classes_[tree.value[index, 0].argmax()]),
+            "truncado": split and depth == 3,
+            "hijos": [node(left, depth + 1), node(right, depth + 1)] if split and depth < 3 else [],
+        }
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(node(0, 0), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def _plain_params(params: dict[str, Any]) -> dict[str, int]:
@@ -394,8 +419,8 @@ def _comparison(
     tree_metrics: dict[str, float],
     index_test: pd.Index,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
-    logistic_path = project_root / "outputs" / "modelado" / "metricas_regresion_logistica.json"
-    logistic_predictions_path = project_root / "outputs" / "modelado" / "predicciones_test.csv.gz"
+    logistic_path = project_root / "results" / "modelado" / "metricas_regresion_logistica.json"
+    logistic_predictions_path = project_root / "results" / "modelado" / "predicciones_test.csv.gz"
     if not logistic_path.is_file() or not logistic_predictions_path.is_file():
         raise FileNotFoundError(
             "Faltan artefactos de H3_1. Ejecute python scripts/entrenar_regresion_logistica.py"
@@ -464,6 +489,16 @@ def _json_value(value: Any) -> Any:
     raise TypeError(f"Tipo no serializable: {type(value)!r}")
 
 
+def registros_importancia(table: pd.DataFrame) -> list[dict[str, Any]]:
+    """Normaliza los rótulos categóricos que no aplican a variables numéricas."""
+    result = table.to_dict(orient="records")
+    for row in result:
+        for key in ("categoria_codigo", "categoria"):
+            if pd.isna(row[key]):
+                row[key] = None
+    return result
+
+
 def resultado_serializable(results: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in results.items() if key != "_runtime"}
 
@@ -472,10 +507,11 @@ def ejecutar_entrenamiento(
     project_root: Path,
     prefer_cache: bool = True,
     save_outputs: bool = True,
+    source_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Ejecuta H3_2 de extremo a extremo y guarda artefactos reproducibles."""
 
-    prepared = preparar_dataset_modelo(project_root, prefer_cache=prefer_cache)
+    prepared = preparar_dataset_modelo(project_root, prefer_cache, source_dir)
     X_train, X_test, y_train, y_test, index_train, index_test = dividir_train_test(
         prepared.X, prepared.y, prepared.indices
     )
@@ -510,15 +546,15 @@ def ejecutar_entrenamiento(
     train_distribution = y_train.value_counts().sort_index()
     test_distribution = y_test.value_counts().sort_index()
     artifacts = {
-        "metricas": "outputs/modelado/metricas_arbol_clasificacion.json",
-        "matriz_confusion": "outputs/modelado/matriz_confusion_arbol_test.csv",
-        "importancia_transformada": "outputs/modelado/importancia_variables_arbol.csv",
-        "importancia_agregada": "outputs/modelado/importancia_variables_arbol_agregada.csv",
-        "predicciones": "outputs/modelado/predicciones_arbol_test.csv.gz",
-        "gridsearch": "outputs/modelado/gridsearch_arbol_clasificacion.csv",
-        "comparacion": "outputs/modelado/comparacion_modelos_clasificacion.csv",
-        "modelo": "outputs/modelos/arbol_clasificacion.joblib",
-        "grafico_arbol": "outputs/graficos/arbol_clasificacion_niveles_0_3.png",
+        "metricas": "results/modelado/metricas_arbol_clasificacion.json",
+        "matriz_confusion": "results/modelado/matriz_confusion_arbol_test.csv",
+        "importancia_transformada": "results/modelado/importancia_variables_arbol.csv",
+        "importancia_agregada": "results/modelado/importancia_variables_arbol_agregada.csv",
+        "predicciones": "results/modelado/predicciones_arbol_test.csv.gz",
+        "gridsearch": "results/modelado/gridsearch_arbol_clasificacion.csv",
+        "comparacion": "results/modelado/comparacion_modelos_clasificacion.csv",
+        "modelo": "results/modelos/arbol_clasificacion.joblib",
+        "grafico_arbol": "results/graficos/arbol_clasificacion_niveles_0_3.png",
     }
     results: dict[str, Any] = {
         "generado_en": datetime.now(timezone.utc).isoformat(),
@@ -601,7 +637,7 @@ def ejecutar_entrenamiento(
             "matriz_confusion_test": test_roc["matriz_confusion"],
         },
         "importancia_variables": {
-            "transformadas": transformed_importance.to_dict(orient="records"),
+            "transformadas": registros_importancia(transformed_importance),
             "agregadas": aggregated_importance.to_dict(orient="records"),
             "suma_agregada": float(aggregated_importance["importancia"].sum()),
         },
@@ -615,9 +651,9 @@ def ejecutar_entrenamiento(
     }
 
     if save_outputs:
-        modeling_dir = project_root / "outputs" / "modelado"
-        models_dir = project_root / "outputs" / "modelos"
-        graphics_dir = project_root / "outputs" / "graficos"
+        modeling_dir = project_root / "results" / "modelado"
+        models_dir = project_root / "results" / "modelos"
+        graphics_dir = project_root / "results" / "graficos"
         modeling_dir.mkdir(parents=True, exist_ok=True)
         models_dir.mkdir(parents=True, exist_ok=True)
         graphics_dir.mkdir(parents=True, exist_ok=True)
@@ -670,7 +706,7 @@ def ejecutar_entrenamiento(
             pipeline, graphics_dir / "arbol_clasificacion_niveles_0_3.png"
         )
         (modeling_dir / "metricas_arbol_clasificacion.json").write_text(
-            json.dumps(results, ensure_ascii=False, indent=2, default=_json_value),
+            json.dumps(results, ensure_ascii=False, indent=2, default=_json_value, allow_nan=False),
             encoding="utf-8",
         )
 

@@ -14,8 +14,27 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(scope="module")
-def prepared():
-    return regression.preparar_dataset_modelo(ROOT)
+def census(tmp_path_factory):
+    from src.pipeline import load_lapaz, read_dictionary
+
+    data = ROOT / "data/originales"
+    source = data / "Vivienda_CPV-2024.csv"
+    dictionary_path = data / "Diccionario de variables CPV 2024.xlsx"
+    if not source.is_file() or not dictionary_path.is_file():
+        pytest.skip("Requiere Vivienda y Diccionario originales del CPV 2024")
+    cache = ROOT / "results/datos/vivienda_lapaz_seleccion.csv.gz"
+    if not cache.is_file():
+        cache = tmp_path_factory.mktemp("censo") / "vivienda.csv.gz"
+    raw, _, _ = load_lapaz(source, cache, "02", cache.is_file())
+    return raw, read_dictionary(dictionary_path)
+
+
+@pytest.fixture(scope="module")
+def prepared(census):
+    eda = pd.read_csv(ROOT / "results/tablas/municipios.csv", dtype={"municipio_codigo": str})
+    prepared = regression.construir_dataset_municipal(*census, eda)
+    prepared.audit["fuentes_verificadas"] = regression.verificar_fuentes_censo(ROOT, guardar=False)
+    return prepared
 
 
 @pytest.fixture(scope="module")
@@ -36,11 +55,11 @@ def run(prepared, tmp_path_factory):
         patch.setattr(regression, "preparar_dataset_modelo", lambda *args: prepared)
         patch.setattr(regression, "buscar_hiperparametros", train_only)
         result = regression.ejecutar_entrenamiento(destination)
-    assert len(observed) == 2
-    assert observed[0][0] == observed[1][0]
-    assert observed[0][1] is observed[1][1]
-    for (at, av), (bt, bv) in zip(observed[0][2], observed[1][2], strict=True):
-        assert np.array_equal(at, bt) and np.array_equal(av, bv)
+    assert len(observed) == 3
+    for indices, cv, folds in observed[1:]:
+        assert indices == observed[0][0] and cv is observed[0][1]
+        for (at, av), (bt, bv) in zip(observed[0][2], folds, strict=True):
+            assert np.array_equal(at, bt) and np.array_equal(av, bv)
     return result, destination
 
 
@@ -56,7 +75,7 @@ def test_one_numeric_continuous_target_per_municipality(prepared):
 
 
 def test_target_and_denominators_match_eda(prepared):
-    eda = pd.read_csv(ROOT / "outputs/tablas/municipios.csv", dtype={"municipio_codigo": str})
+    eda = pd.read_csv(ROOT / "results/tablas/municipios.csv", dtype={"municipio_codigo": str})
     audit = regression.validar_target_eda(prepared.dataset, eda)
     assert audit["coincide"]
     assert audit["max_diferencia_pp"] < 1e-8
@@ -72,7 +91,7 @@ def test_target_and_denominators_match_eda(prepared):
 @pytest.mark.parametrize("damage", ["value", "duplicate", "missing", "nan", "range", "name"])
 def test_invalid_target_or_geography_stops(damage, prepared):
     dataset = prepared.dataset.copy()
-    eda = pd.read_csv(ROOT / "outputs/tablas/municipios.csv", dtype={"municipio_codigo": str})
+    eda = pd.read_csv(ROOT / "results/tablas/municipios.csv", dtype={"municipio_codigo": str})
     if damage == "value":
         dataset.loc[0, regression.TARGET] += .01
     elif damage == "duplicate":
@@ -149,7 +168,7 @@ def test_full_grid_valid_and_train_only(run):
     assert search.cv.random_state == 777
     assert result["gridsearch"]["configuracion_cv"] == {
         "tipo": "KFold", "n_splits": 5, "shuffle": True, "random_state": 777}
-    assert result["gridsearch"]["ajustes_cv_totales"] == 6080
+    assert result["gridsearch"]["ajustes_cv_totales"] == 9120
     assert search.scoring == "neg_mean_squared_error"
     assert len(search.cv_results_["params"]) == 608
     assert result["gridsearch"]["ajustes_cv"] == 3040
@@ -215,11 +234,8 @@ def test_insufficient_cv_data_rejected(prepared):
         regression.buscar_hiperparametros(prepared.X.iloc[:4], prepared.y.iloc[:4])
 
 
-def test_aggregation_never_uses_internet_to_construct_features():
-    from src.pipeline import VARIABLES, read_dictionary
-    raw = pd.read_csv(ROOT / "outputs/datos/vivienda_lapaz_seleccion.csv.gz", sep=";",
-                      nrows=1000, usecols=VARIABLES, dtype="string", keep_default_na=False)
-    dictionary = read_dictionary(ROOT / "Base de datos CSV/Diccionario de variables CPV 2024.xlsx")
+def test_aggregation_never_uses_internet_to_construct_features(census):
+    raw, dictionary = census[0].head(1000), census[1]
 
     def reference(frame):
         valid = frame.v01_tipoviv.isin(["1", "2", "3", "4", "5", "6"]) & frame.v02_condocup.isin(["0", "1"])
@@ -243,12 +259,9 @@ def test_aggregation_never_uses_internet_to_construct_features():
     assert first.y.gt(0).any()
 
 
-def test_aggregation_preserves_missing_equipment_and_numeric_cleaning():
-    from src.pipeline import VARIABLES, read_dictionary
-    raw = pd.read_csv(ROOT / "outputs/datos/vivienda_lapaz_seleccion.csv.gz", sep=";",
-                      nrows=1000, usecols=VARIABLES, dtype="string", keep_default_na=False)
+def test_aggregation_preserves_missing_equipment_and_numeric_cleaning(census):
+    raw, dictionary = census[0].head(1000), census[1]
     raw = raw.loc[raw.v01_tipoviv.isin(["1", "2", "3", "4", "5", "6"]) & raw.v02_condocup.isin(["0", "1"])].copy()
-    dictionary = read_dictionary(ROOT / "Base de datos CSV/Diccionario de variables CPV 2024.xlsx")
     # Se alteran valores de registros reales solo para probar la limpieza, sin añadir observaciones.
     index = raw.index[:4]
     raw.loc[index, "v09_energia"] = ["2", "3", "4", "5"]
@@ -267,6 +280,9 @@ def test_aggregation_preserves_missing_equipment_and_numeric_cleaning():
     row = built.dataset.set_index("municipio_codigo").loc[selected_code]
     expected_compu = group.v19c_compu.eq("1").sum() / group.v19c_compu.isin(["1", "2"]).sum() * 100
     assert row.pct_computadora == pytest.approx(expected_compu)
+    assert row.pct_computadora_universo == pytest.approx(group.v19c_compu.eq("1").mean() * 100)
+    assert row.pct_celular_universo == pytest.approx(group.v19d_celular.eq("1").mean() * 100)
+    assert row.pct_red_publica_universo == pytest.approx(group.v09_energia.eq("1").mean() * 100)
     assert row.pct_con_energia == pytest.approx(group.v09_energia.isin(["1", "2", "3", "4"]).mean() * 100)
     rooms = pd.to_numeric(group.v13_habitac, errors="coerce")
     people = pd.to_numeric(group.tot_pers, errors="coerce")
@@ -274,24 +290,22 @@ def test_aggregation_preserves_missing_equipment_and_numeric_cleaning():
     assert row.promedio_personas == pytest.approx(people.loc[people.between(0, 9999)].mean())
 
 
-def test_room_percentage_validity_and_open_ended_category(prepared):
+def test_room_percentage_validity_and_open_ended_category(prepared, census):
     assert prepared.dataset.pct_3_o_mas_habitaciones.between(0, 100).all()
-    from src.pipeline import VARIABLES, read_dictionary
-    raw = pd.read_csv(ROOT / "outputs/datos/vivienda_lapaz_seleccion.csv.gz", sep=";",
-                      nrows=10000, usecols=VARIABLES, dtype="string", keep_default_na=False)
+    raw, dictionary = census[0].head(10000), census[1]
     raw = raw.loc[raw.v01_tipoviv.isin(["1", "2", "3", "4", "5", "6"]) & raw.v02_condocup.isin(["0", "1"])].copy()
     geography = raw.idep + raw.iprov + raw.imun
     code = geography.value_counts().index[0]
     raw = raw.loc[geography.eq(code)].iloc[:6].copy()
     assert len(raw) == 6
     assert (raw[["idep", "iprov", "imun"]].nunique() == 1).all()
-    dictionary = read_dictionary(ROOT / "Base de datos CSV/Diccionario de variables CPV 2024.xlsx")
     code = raw.iloc[0].idep.lstrip("0") + raw.iloc[0].iprov + raw.iloc[0].imun
     eda = pd.DataFrame([{"municipio_codigo": code, "municipio": dictionary["mun_res_cod"]["categorias"][code],
                          "universo": len(raw), "pct_algun": raw.v19e_f.eq("1").mean() * 100}])
     raw["v13_habitac"] = ["1", "2", "3", "8", "9", ""]
     first = regression.construir_dataset_municipal(raw, dictionary, eda)
     assert first.dataset.pct_3_o_mas_habitaciones.iloc[0] == pytest.approx(50)
+    assert first.dataset.pct_3_o_mas_habitaciones_universo.iloc[0] == pytest.approx(100 / 3)
     assert first.audit["conteos_validos_municipales"][0]["validos_pct_3_o_mas_habitaciones"] == 4
     raw["v13_habitac"] = ["9", "", "0", "99", "-1", "3.5"]
     second = regression.construir_dataset_municipal(raw, dictionary, eda)
@@ -301,7 +315,8 @@ def test_room_percentage_validity_and_open_ended_category(prepared):
 
 def test_selection_uses_cv_only_and_documented_tie():
     rows = [{"variante": "A", "best_mse_cv": 20, "metricas_test": {"mse": 0}},
-            {"variante": "B", "best_mse_cv": 19, "metricas_test": {"mse": 99999}}]
+            {"variante": "B", "best_mse_cv": 19, "metricas_test": {"mse": 99999}},
+            {"variante": "C", "best_mse_cv": 25, "metricas_test": {"mse": 0}}]
     assert regression.seleccionar_variante(rows)["variante"] == "B"
     rows[0]["metricas_test"], rows[1]["metricas_test"] = rows[1]["metricas_test"], rows[0]["metricas_test"]
     assert regression.seleccionar_variante(rows)["variante"] == "B"
@@ -310,6 +325,8 @@ def test_selection_uses_cv_only_and_documented_tie():
     assert selection["variante"] == "B" and selection["empate_equivalente"]
     rows[1]["best_mse_cv"] = 21
     assert regression.seleccionar_variante(rows)["variante"] == "A"
+    rows[2]["best_mse_cv"] = 18
+    assert regression.seleccionar_variante(rows)["variante"] == "C"
 
 
 def test_selection_precedes_single_final_tree_test_evaluation(monkeypatch, prepared, tmp_path):
@@ -356,8 +373,8 @@ def test_sha256_deterministic_changed_content_and_previous_manifest(tmp_path):
 def test_source_verifier_checks_eda_and_does_not_overwrite_changed_source(tmp_path):
     import json
     from src.census_sources import SOURCE_NAMES, MANIFEST_PATH, verificar_fuentes_censo
-    source = tmp_path / "Base de datos CSV"
-    source.mkdir()
+    source = tmp_path / "data/originales"
+    source.mkdir(parents=True)
     for name in SOURCE_NAMES:
         (source / name).write_bytes(b"small fixture")
     first = verificar_fuentes_censo(tmp_path)
@@ -365,7 +382,7 @@ def test_source_verifier_checks_eda_and_does_not_overwrite_changed_source(tmp_pa
     original = manifest.read_bytes()
     assert verificar_fuentes_censo(tmp_path) == first
     manifest.unlink()
-    (tmp_path / "outputs/resumen_eda.json").write_text(json.dumps({"fuentes": first}))
+    (tmp_path / "results/resumen_eda.json").write_text(json.dumps({"fuentes": first}))
     (source / SOURCE_NAMES[0]).write_bytes(b"changed source")
     with pytest.raises(ValueError, match="resumen_eda"):
         verificar_fuentes_censo(tmp_path)
@@ -403,7 +420,7 @@ def test_saved_cv_comparison_and_fold_tables_match_results(run):
     import json
     result, destination = run
     comparison = pd.read_csv(destination / result["artefactos"]["comparacion_features"])
-    assert comparison.variante.tolist() == ["A", "B"]
+    assert comparison.variante.tolist() == ["A", "B", "C"]
     assert comparison.seleccionada.sum() == 1
     for row, expected in zip(comparison.to_dict("records"), result["comparacion_features"], strict=True):
         assert json.loads(row["variables"]) == expected["variables"]
@@ -414,4 +431,4 @@ def test_saved_cv_comparison_and_fold_tables_match_results(run):
     assert folds.fold.tolist() == list(range(1, 6))
     assert np.allclose(folds.mse_validacion, result["gridsearch"]["mse_folds"])
     grid = pd.read_csv(destination / result["artefactos"]["gridsearch"])
-    assert grid.groupby("variante").size().to_dict() == {"A": 608, "B": 608}
+    assert grid.groupby("variante").size().to_dict() == {"A": 608, "B": 608, "C": 608}

@@ -1,108 +1,198 @@
-import { useState } from "react";
-import { Activity, Database, RadioTower, Router, WifiOff } from "lucide-react";
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
+import { Maximize, Menu, Minimize, Presentation, X } from "lucide-react";
 
-import { AreaChart } from "../components/AreaChart";
-import { DistributionChart } from "../components/DistributionChart";
-import { RegressionTreeSection } from "../components/RegressionTreeSection";
-import { ProvincialValidationSection } from "../components/ProvincialValidationSection";
-import { DecisionTreeSection } from "../components/DecisionTreeSection";
-import { FindingsSection } from "../components/FindingsSection";
-import { Header } from "../components/Header";
-import { KpiCard } from "../components/KpiCard";
-import { LogisticRegressionSection } from "../components/LogisticRegressionSection";
-import { OutliersSection } from "../components/OutliersSection";
-import { OverviewChart } from "../components/OverviewChart";
-import { RankingChart } from "../components/RankingChart";
-import { EmptyState, ErrorState, LoadingState } from "../components/States";
-import { useDashboard } from "../hooks/useDashboard";
-import type { AreaFilter, MetricFilter } from "../types/api";
-import { formatDate, formatNumber } from "../utils/format";
+import { AwaitData, Evidence } from "../components/AnalysisUI";
+import { Executive } from "../components/Executive";
+import { BusinessSection, DataSection, FindingsView, MethodSection } from "../components/ProjectSections";
+import { LoadingState } from "../components/States";
+import { useResource } from "../hooks/useResource";
+import { api } from "../services/api";
 
+const Explorer = lazy(() => import("../components/Exploratory"));
+const Logistic = lazy(() => import("../components/ModelViews").then(({ LogisticView }) => ({ default: LogisticView })));
+const Classifier = lazy(() => import("../components/ModelViews").then(({ TreeView }) => ({ default: TreeView })));
+const Comparison = lazy(() => import("../components/ModelViews").then(({ ComparisonView }) => ({ default: ComparisonView })));
+const Regression = lazy(() => import("../components/ModelViews").then(({ RegressionView }) => ({ default: RegressionView })));
+const Provincial = lazy(() => import("../components/ProvincialValidationSection").then(({ ProvincialValidationSection }) => ({ default: ProvincialValidationSection })));
+const Evaluation = lazy(() => import("../components/ModelViews").then(({ EvaluationView }) => ({ default: EvaluationView })));
+const Clusters = lazy(() => import("../components/KMeansSection").then(({ KMeansSection }) => ({ default: KMeansSection })));
 
-const METRIC_LABELS: Record<MetricFilter, string> = {
-  internet: "algún Internet",
-  fijo: "Internet fijo",
-  movil: "Internet móvil",
+const NAVIGATION = [
+  { name: "Territorio", links: [
+    { id: "resumen", label: "Resumen ejecutivo" },
+    { id: "exploratorio", label: "Análisis exploratorio" },
+  ] },
+  { name: "Modelos y resultados", links: [
+    { id: "logistica", label: "Regresión logística" },
+    { id: "clasificacion", label: "Árbol de clasificación" },
+    { id: "comparacion", label: "Comparación de clasificadores" },
+    { id: "regresion", label: "Árbol de regresión municipal" },
+    { id: "validacion-provincial", label: "Validación por provincias" },
+    { id: "segmentacion", label: "Segmentación K-Means" },
+    { id: "evaluacion", label: "Evaluación integral" },
+    { id: "hallazgos", label: "Hallazgos y recomendaciones" },
+  ] },
+  { name: "Fuentes y método", links: [
+    { id: "datos", label: "Comprensión de los datos" },
+    { id: "preparacion", label: "Preparación y calidad" },
+    { id: "negocio", label: "Comprensión del negocio" },
+    { id: "metodologia", label: "Reproducibilidad y metodología" },
+  ] },
+] as const;
+
+const links = NAVIGATION.flatMap(({ links }) => [...links]);
+type Page = (typeof links)[number]["id"];
+const municipalityCount = () => api.municipios({ limit: 1, orden: "mayor", metrica: "internet", area: "todos" });
+
+function activePage(): Page {
+  return links.find((link) => "#" + link.id === window.location.hash.split("?")[0])?.id ?? "resumen";
+}
+
+function ExecutiveView() {
+  const summary = useResource(api.resumen);
+  const areas = useResource(api.areas);
+  const municipalities = useResource(municipalityCount);
+  const metadata = useResource(api.metadata);
+  return <AwaitData resource={summary}>{(data) => <AwaitData resource={areas}>{(territorial) =>
+    <AwaitData resource={municipalities}>{(count) =>
+      <Executive summary={data} areas={territorial} municipalities={count.total} date={metadata.data?.generado_en} />
+    }</AwaitData>
+  }</AwaitData>}</AwaitData>;
+}
+
+function ExplorerView() {
+  const summary = useResource(api.resumen);
+  const areas = useResource(api.areas);
+  return <AwaitData resource={summary}>{(data) =>
+    <AwaitData resource={areas}>{(territorial) => <Explorer summary={data} areas={territorial} />}</AwaitData>
+  }</AwaitData>;
+}
+
+const views: Record<Page, ComponentType> = {
+  resumen: ExecutiveView,
+  negocio: BusinessSection,
+  datos: () => <DataSection />,
+  preparacion: () => <DataSection preparation />,
+  exploratorio: ExplorerView,
+  logistica: Logistic,
+  clasificacion: Classifier,
+  comparacion: Comparison,
+  regresion: Regression,
+  "validacion-provincial": Provincial,
+  segmentacion: Clusters,
+  evaluacion: Evaluation,
+  hallazgos: () => <><FindingsView /><Evidence result="results/resumen_eda.json · results/tablas/areas.csv"
+    method="Interpretación del EDA y síntesis de resultados · src/pipeline.py"
+    denominator="Viviendas del universo TIC y tasas por área" limitation="Las recomendaciones orientan contrastes de diagnóstico y requieren comprobación territorial."
+    ids="EDA-general · EDA-brecha · H41-k" /></>,
+  metodologia: MethodSection,
 };
 
-
 export default function Dashboard() {
-  const [area, setArea] = useState<AreaFilter>("todos");
-  const [metric, setMetric] = useState<MetricFilter>("internet");
-  const { data, loading, error, reload } = useDashboard(area, metric);
+  const [page, setPage] = useState(activePage);
+  const [menu, setMenu] = useState(false);
+  const [presenting, setPresenting] = useState(false);
+  const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
+  const [fullError, setFullError] = useState("");
+  const content = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const previousPage = useRef(page);
+  const index = links.findIndex((link) => link.id === page);
+  const current = links[index] ?? NAVIGATION[0].links[0];
+  const previous = links[index - 1], next = links[index + 1];
+  const Section = views[page];
 
-  return (
-    <main>
-      <Header area={area} metric={metric} onAreaChange={setArea} onMetricChange={setMetric} />
+  useEffect(() => {
+    const handleHash = () => { setPage(activePage()); setMenu(false); };
+    const handleFullscreen = () => setFullscreen(Boolean(document.fullscreenElement));
+    window.addEventListener("hashchange", handleHash);
+    document.addEventListener("fullscreenchange", handleFullscreen);
+    return () => {
+      window.removeEventListener("hashchange", handleHash);
+      document.removeEventListener("fullscreenchange", handleFullscreen);
+    };
+  }, []);
 
-      {loading && <LoadingState />}
-      {error && <ErrorState message={error} onRetry={reload} />}
-      {!loading && !error && !data && <EmptyState message="No hay resultados procesados disponibles." />}
+  useEffect(() => {
+    if (!menu) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setMenu(false); menuButton.current?.focus(); }
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [menu]);
 
-      {data && (
-        <>
-          <section className="kpi-grid" aria-label="Indicadores principales">
-            <KpiCard
-              label="Registros analizados"
-              value={data.resumen.total_registros}
-              description={`${formatNumber(data.resumen.registros_validos)} en el universo TIC`}
-              icon={Database}
-              tone="navy"
-            />
-            <KpiCard label="Internet fijo" value={data.resumen.internet_fijo.cantidad} percentage={data.resumen.internet_fijo.porcentaje} icon={Router} tone="cyan" />
-            <KpiCard label="Internet móvil" value={data.resumen.internet_movil.cantidad} percentage={data.resumen.internet_movil.porcentaje} icon={RadioTower} tone="amber" />
-            <KpiCard label="Con algún Internet" value={data.resumen.algun_internet.cantidad} percentage={data.resumen.algun_internet.porcentaje} icon={Activity} tone="navy" />
-            <KpiCard label="Sin Internet" value={data.resumen.sin_internet.cantidad} percentage={data.resumen.sin_internet.porcentaje} icon={WifiOff} tone="coral" />
-          </section>
+  useEffect(() => {
+    if (previousPage.current !== page) {
+      window.scrollTo(0, 0);
+      content.current?.focus({ preventScroll: true });
+      previousPage.current = page;
+    }
+    document.title = current.label + " · Conectividad Digital en La Paz";
+  }, [page, current.label]);
 
-          <OverviewChart resumen={data.resumen} />
+  async function toggleFullscreen() {
+    setFullError("");
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      setFullError("Este navegador no permite pantalla completa. Puedes usar el modo presentación.");
+    }
+  }
 
-          <div className="dashboard-grid dashboard-grid--analytics">
-            <AreaChart areas={data.areas} />
-            <DistributionChart distribution={data.distribucion} />
-          </div>
-
-          <div className="rankings-heading">
-            <div>
-              <p className="section-number">RANKING TERRITORIAL</p>
-              <h2>Municipios por {METRIC_LABELS[metric]}</h2>
-            </div>
-            <p>{area === "todos" ? "Todo el departamento" : `Área ${area}`} · {data.top.total} municipios con observaciones</p>
-          </div>
-
-          <div className="dashboard-grid dashboard-grid--rankings">
-            <RankingChart number="04 · MAYOR CONECTIVIDAD" title="Los 10 con mayor acceso" items={data.top.items} metric={metric} color="#167f87" />
-            <RankingChart number="05 · MENOR CONECTIVIDAD" title="Los 10 con menor acceso" items={data.bottom.items} metric={metric} color="#d56855" />
-          </div>
-
-          <OutliersSection outliers={data.outliers} />
-          <FindingsSection findings={data.hallazgos} />
-          <div className="rankings-heading">
-            <div><p className="section-number">MODELOS DE MINERÍA DE DATOS</p><h2>Clasificación del acceso a Internet</h2></div>
-            <p>H3_1 / H3_2 · una observación = vivienda</p>
-          </div>
-          <LogisticRegressionSection model={data.regresion} />
-          <DecisionTreeSection model={data.arbol} />
-          <RegressionTreeSection />
-          <ProvincialValidationSection />
-
-          <footer className="method-footer">
-            <div>
-              <span>UNIDAD DE ANÁLISIS</span>
-              <strong>{data.metadata.unidad_analisis}</strong>
-            </div>
-            <div>
-              <span>COBERTURA</span>
-              <strong>{formatNumber(data.resumen.total_registros)} registros de La Paz</strong>
-            </div>
-            <div>
-              <span>ÚLTIMA GENERACIÓN</span>
-              <strong>{formatDate(data.metadata.generado_en)}</strong>
-            </div>
-            <p>{data.metadata.fuente}. Las asociaciones son descriptivas y no demuestran causalidad.</p>
-          </footer>
-        </>
-      )}
-    </main>
-  );
+  return <div className={"workspace" + (presenting ? " workspace--presenting" : "")}>
+    <a href="#contenido" className="skip-link" onClick={(event) => { event.preventDefault(); content.current?.focus(); }}>Ir al contenido</a>
+    {!presenting && <aside id="navegacion" className={"sidebar" + (menu ? " sidebar--open" : "")}>
+      <a href="#resumen" className="identity" onClick={() => setMenu(false)}>
+        <strong>Team Rocky</strong><small>UNIFRANZ · Minería de Datos</small>
+      </a>
+      <nav aria-label="Módulos del dashboard">
+        {NAVIGATION.map((group) => <div className="nav-group" key={group.name}>
+          <p>{group.name}</p>
+          {group.links.map(({ id, label }) => <a href={"#" + id} key={id}
+            aria-current={page === id ? "page" : undefined} onClick={() => setMenu(false)}>
+            {label}
+          </a>)}
+        </div>)}
+      </nav>
+      <div className="sidebar-footer">
+        <strong>INE · Censo 2024</strong><span>Departamento de La Paz</span>
+      </div>
+    </aside>}
+    <div className="work-area">
+      <header className="topbar">
+        <div className="topbar-title">
+          {!presenting && <button ref={menuButton} type="button" className="button button--subtle menu-toggle"
+            aria-controls="navegacion" aria-expanded={menu} aria-label={menu ? "Cerrar menú" : "Abrir menú"} onClick={() => setMenu(!menu)}>
+            {menu ? <X size={21} /> : <Menu size={21} />}
+          </button>}
+          {presenting ? <select className="present-jump" aria-label="Saltar a un módulo" value={page}
+            onChange={(event) => { window.location.hash = event.target.value; }}>
+            {links.map((link) => <option value={link.id} key={link.id}>{link.label}</option>)}
+          </select> : <><span>Conectividad digital</span><span aria-hidden="true" className="breadcrumb-mark">/</span><strong>{current.label}</strong></>}
+        </div>
+        <div className="topbar-actions">
+          <button type="button" className="button button--subtle" aria-pressed={presenting} onClick={() => { setPresenting(!presenting); setMenu(false); }}>
+            <Presentation size={18} aria-hidden="true" /><span>{presenting ? "Salir de presentación" : "Presentación"}</span>
+          </button>
+          <button type="button" className="button icon-button" title={fullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
+            aria-label={fullscreen ? "Salir de pantalla completa" : "Pantalla completa"} onClick={toggleFullscreen}>
+            {fullscreen ? <Minimize size={19} aria-hidden="true" /> : <Maximize size={19} aria-hidden="true" />}
+          </button>
+        </div>
+      </header>
+      {fullError && <p className="fullscreen-status" role="status">{fullError}</p>}
+      <main id="contenido" ref={content} tabIndex={-1}>
+        <div key={page} className="module-content">
+          <Suspense fallback={<LoadingState />}><Section /></Suspense>
+        </div>
+        <nav className="module-pager" aria-label="Navegación secuencial">
+          {previous ? <a className="button button--subtle" href={"#" + previous.id}><span>Anterior</span><strong>{previous.label}</strong></a> : <span />}
+          {next && <a className="button button--subtle" href={"#" + next.id}><span>Siguiente</span><strong>{next.label}</strong></a>}
+        </nav>
+        <footer className="workspace-footer"><strong>Team Rocky · UNIFRANZ</strong><span>Fuente oficial: INE, Censo de Población y Vivienda 2024</span></footer>
+      </main>
+    </div>
+  </div>;
 }

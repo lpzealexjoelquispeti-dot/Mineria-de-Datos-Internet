@@ -20,7 +20,7 @@ from src.decision_tree_regression import (
 import matplotlib.pyplot as plt
 
 
-OUTPUTS = Path(__file__).resolve().parents[1] / "outputs"
+OUTPUTS = Path(__file__).resolve().parents[1] / "results"
 CODIGO = "municipio_codigo"
 PROVINCIA = "provincia_codigo"
 GRID = {
@@ -65,15 +65,15 @@ def ajustar_en_provincias_entrenamiento(train, grid):
     divisiones = list(cv.split(train, groups=grupos))
     ajustes = {}
     resultados = []
-    for variante, variables in FEATURE_SETS.items():
-        x = seleccionar_predictores(train, variables)
+    for variante in ("A", "B"):
+        x = seleccionar_predictores(train, FEATURE_SETS[variante])
         busqueda = GridSearchCV(
             crear_pipeline(), grid, cv=divisiones, scoring=SCORING, error_score="raise"
         )
         busqueda.fit(x, train[TARGET])
         ajustes[variante] = busqueda
         resultados.append({"variante": variante, "best_mse_cv": -float(busqueda.best_score_)})
-    seleccion = seleccionar_variante(resultados)
+    seleccion = seleccionar_variante(resultados, incluir_variante_c=False)
     return ajustes[seleccion["variante"]], seleccion
 
 

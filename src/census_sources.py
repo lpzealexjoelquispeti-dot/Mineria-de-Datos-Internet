@@ -8,7 +8,7 @@ from typing import Any
 from src.pipeline import sha256
 
 SOURCE_NAMES = ("Vivienda_CPV-2024.csv", "Diccionario de variables CPV 2024.xlsx")
-MANIFEST_PATH = Path("outputs/modelado/fuentes_censo_sha256.json")
+MANIFEST_PATH = Path("results/modelado/fuentes_censo_sha256.json")
 
 
 def verificar_archivos(files: dict[str, Path], previous: dict[str, Any] | None = None,
@@ -29,11 +29,14 @@ def verificar_archivos(files: dict[str, Path], previous: dict[str, Any] | None =
     return result
 
 
-def verificar_fuentes_censo(project_root: Path, guardar: bool = True) -> dict[str, Any]:
-    files = {name: project_root / "Base de datos CSV" / name for name in SOURCE_NAMES}
-    current = verificar_archivos(files, root=project_root)
+def verificar_fuentes_censo(project_root: Path, guardar: bool = True,
+                            source_dir: Path | None = None) -> dict[str, Any]:
+    directory = source_dir if source_dir is not None else project_root / "data/originales"
+    files = {name: directory / name for name in SOURCE_NAMES}
+    reference_root = directory.parent.parent if directory.parent.name == "data" else directory.parent
+    current = verificar_archivos(files, root=reference_root)
     # Ambas referencias son previas, reales y locales; no se inventan hashes.
-    references = (project_root / MANIFEST_PATH, project_root / "outputs/resumen_eda.json")
+    references = (project_root / MANIFEST_PATH, project_root / "results/resumen_eda.json")
     for reference in references:
         if reference.is_file():
             expected = json.loads(reference.read_text(encoding="utf-8"))

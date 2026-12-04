@@ -4,10 +4,10 @@ import { Activity, DatabaseZap } from "lucide-react";
 export function LoadingState() {
   return (
     <div className="state-card state-card--loading" aria-live="polite">
-      <div className="loader" aria-hidden="true" />
+      <div className="loading-mark" aria-hidden="true" />
       <div>
         <strong>Consultando resultados procesados</strong>
-        <p>La API está preparando los indicadores del Censo 2024.</p>
+        <p>Cargando los artefactos publicados.</p>
       </div>
     </div>
   );
@@ -19,8 +19,8 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
     <div className="state-card state-card--error" role="alert">
       <Activity aria-hidden="true" />
       <div>
-        <strong>No fue posible conectar con FastAPI</strong>
-        <p>{message} Compruebe que el backend esté activo en el puerto 8000.</p>
+        <strong>No se pudo cargar este análisis</strong>
+        <p>{message} Comprueba la API y los resultados publicados.</p>
       </div>
       <button type="button" onClick={onRetry}>Reintentar</button>
     </div>
