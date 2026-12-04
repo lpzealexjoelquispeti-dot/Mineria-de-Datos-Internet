@@ -1,7 +1,8 @@
 # Entrega del proyecto de minería de datos
 
-- [Informe reproducible en PDF](Informe_Final_Conectividad_La_Paz.pdf)
-- [Diapositivas reproducibles de referencia en PDF](Presentacion_Final_Conectividad_La_Paz.pdf)
+- [Informe final ampliado en PDF](Informe_Final_ROCKY_Capitulos_Ampliados.pdf)
+- [Presentación final de nueve diapositivas en PDF](Presentacion_ROCKY_Defensa_Breve.pdf)
+- [Presentación editable con notas del expositor](Presentacion_ROCKY_Defensa_Breve.pptx)
 
 ## Evidencia reproducible
 
@@ -18,7 +19,7 @@
 
 El README principal indica dónde obtener los originales para ejecutar los
 entrenamientos. Los dos análisis complementarios se ejecutan con los CSV
-versionados. Para regenerar los PDF desde las salidas:
+versionados. Para regenerar los PDF de referencia desde las salidas:
 
 ```bash
 python -m pip install -r docs/requirements.txt
@@ -26,6 +27,9 @@ python scripts/exportar_entrega_pdf.py
 ```
 
 ## Material de avances
+
+- [Informe reproducible de referencia](Informe_Final_Conectividad_La_Paz.pdf)
+- [Diapositivas reproducibles de referencia](Presentacion_Final_Conectividad_La_Paz.pdf)
 
 La [presentación inicial](historico/Presentacion.pptx), los [Excel de trabajo](../data/historico/) y el [notebook de evaluación inicial](../notebooks/avances/) se conservan en sus carpetas de referencia.
 
