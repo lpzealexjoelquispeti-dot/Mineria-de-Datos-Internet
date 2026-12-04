@@ -1,5 +1,7 @@
 # Conectividad Digital en La Paz
 
+La [guía de entrega](docs/README.md) reúne el informe, la presentación y los comandos que respaldan las cifras.
+
 ## Descripción
 
 Aplicación web de solo lectura para visualizar y explorar el análisis del acceso a Internet fijo y móvil en el departamento de La Paz a partir del **Censo de Población y Vivienda 2024**.
@@ -407,7 +409,7 @@ Crear la configuración local y ejecutar Vite:
 ```bash
 cd frontend
 cp .env.example .env
-npm install
+npm ci
 npm run dev
 ```
 
@@ -438,6 +440,12 @@ La página incluye:
 - diseño adaptable a escritorio, tableta y móvil.
 
 ## Tests y compilación
+
+Análisis y modelos, desde la raíz
+
+```bash
+python -m pytest -q tests
+```
 
 Backend:
 

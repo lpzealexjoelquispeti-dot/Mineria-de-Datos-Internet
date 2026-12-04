@@ -1,7 +1,7 @@
 # Entrega del proyecto de minería de datos
 
-- [Informe final en PDF](Informe_Final_Conectividad_La_Paz.pdf)
-- [Diapositivas de la defensa en PDF](Presentacion_Final_Conectividad_La_Paz.pdf)
+- [Informe reproducible en PDF](Informe_Final_Conectividad_La_Paz.pdf)
+- [Diapositivas reproducibles de referencia en PDF](Presentacion_Final_Conectividad_La_Paz.pdf)
 
 ## Evidencia reproducible
 
@@ -13,6 +13,7 @@
 | Validación complementaria con provincias reservadas | `outputs/validacion_provincial/` | `python -m src.validacion_provincial` |
 | Segmentación municipal de referencia | `outputs/modelado/kmeans_evaluacion.csv` | `notebooks/H4_1_KMeans_Internet_LaPaz.ipynb` |
 | Prioridades territoriales y sensibilidad del indicador | `outputs/priorizacion/` | `python -m src.priorizacion_municipal` |
+| Figuras de acceso por área, sensibilidad de clasificación y error provincial | Tablas de áreas, matrices de confusión y errores provinciales en `outputs/` | `python scripts/graficos_defensa.py` |
 | Estabilidad de K-Means y perfiles de los otros 85 municipios | `outputs/estabilidad_kmeans/` | `python -m src.estabilidad_kmeans` |
 
 El README principal indica dónde obtener los originales para ejecutar los
@@ -23,6 +24,10 @@ versionados. Para regenerar los PDF desde las salidas:
 python -m pip install -r docs/requirements.txt
 python scripts/exportar_entrega_pdf.py
 ```
+
+## Material de avances
+
+La [presentación inicial](historico/Presentacion.pptx), los [Excel de trabajo](../data/historico/) y el [notebook de evaluación inicial](../notebooks/avances/) se conservan en sus carpetas de referencia.
 
 ## Ensayo de la defensa
 
