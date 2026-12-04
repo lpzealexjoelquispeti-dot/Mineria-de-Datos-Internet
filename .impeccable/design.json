@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T22:24:49.655Z",
+  "title": "Design System: Conectividad digital en La Paz",
+  "extensions": {
+    "motion": [
+      {
+        "name": "cambio-de-estado",
+        "value": "160ms ease-out",
+        "purpose": "Selección de una serie o transferencia entre módulos. Se reduce con prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "navegacion-superpuesta",
+        "value": "980px"
+      },
+      {
+        "name": "figuras-apiladas",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [],
+  "narrative": {
+    "overview": "Una pieza de evidencia gobierna cada vista. El resto de la interfaz ayuda a seleccionarla, leerla y verificarla.",
+    "keyCharacteristics": [
+      "Escalas legibles en proyección",
+      "Detalles técnicos junto al hallazgo",
+      "Superficies planas con contraste funcional"
+    ]
+  }
+}

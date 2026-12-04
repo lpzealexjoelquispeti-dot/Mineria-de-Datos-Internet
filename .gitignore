@@ -18,6 +18,13 @@ frontend/.env
 !.env.example
 .sites-runtime/
 
+# Herramientas locales de diseño y comprobación visual
+/.agents/skills/
+/.playwright-mcp/
+/.impeccable/config.local.json
+/.impeccable/hook.cache.json
+/.impeccable/audits/
+
 # Microdatos censales locales (3,64 GB); conservar originales fuera de Git.
 /data/originales/
 /Base de datos CSV/
