@@ -6,6 +6,7 @@ import csv
 import json
 from datetime import datetime, timezone
 from functools import lru_cache
+from math import isclose
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,7 @@ from app.schemas.responses import (
     CalidadResponse,
     DistribucionItem,
     DistribucionResponse,
+    ErrorProvincia,
     HallazgosResponse,
     Indicador,
     MetadataResponse,
@@ -27,6 +29,8 @@ from app.schemas.responses import (
     ResumenResponse,
     TerritorioConectividad,
     TerritoriosResponse,
+    ValidacionProvincialResponse,
+    ValidacionProvincialResumen,
     ValorFaltante,
     VariableMetadata,
 )
@@ -349,6 +353,35 @@ class DataService:
     def get_regression_tree(self) -> ArbolRegresionResponse:
         """Expone H3_3 previamente calculado; no carga microdatos ni modelos."""
         return ArbolRegresionResponse.model_validate(self.regression_tree_summary())
+
+    @lru_cache(maxsize=1)
+    def get_provincial_validation(self) -> ValidacionProvincialResponse:
+        folder = self.outputs_dir / "validacion_provincial"
+        raw = json.loads((folder / "resumen.json").read_text(encoding="utf-8"))
+        summary = ValidacionProvincialResumen.model_validate(raw)
+        with (folder / "errores_por_provincia.csv").open(encoding="utf-8-sig", newline="") as stream:
+            provinces = [ErrorProvincia.model_validate(row) for row in csv.DictReader(stream)]
+
+        codes = {province.provincia_codigo for province in provinces}
+        if (
+            len(codes) != len(provinces)
+            or len(provinces) != summary.provincias
+            or sum(province.municipios for province in provinces) != summary.municipios
+        ):
+            raise ValueError("Los conteos provinciales no coinciden con el resumen.")
+        declared = (
+            ("arbol", summary.provincias_con_menor_mae_del_arbol),
+            ("base", summary.provincias_con_menor_mae_de_la_base),
+            ("empate", summary.provincias_con_empate),
+        )
+        for winner, total in declared:
+            if sum(province.menor_error == winner for province in provinces) != total:
+                raise ValueError("La comparación provincial difiere del resumen.")
+        for field, overall in (("mae_arbol_pp", summary.arbol.mae), ("mae_base_pp", summary.base.mae)):
+            weighted = sum(getattr(province, field) * province.municipios for province in provinces)
+            if not isclose(weighted / summary.municipios, overall, abs_tol=1e-8):
+                raise ValueError("El MAE municipal difiere del resumen.")
+        return ValidacionProvincialResponse(resumen=summary, provincias=provinces)
 
 
 @lru_cache(maxsize=1)

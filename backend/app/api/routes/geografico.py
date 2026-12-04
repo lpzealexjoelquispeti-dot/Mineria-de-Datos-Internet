@@ -8,6 +8,7 @@ from app.schemas.responses import (
     DistribucionResponse,
     OutliersResponse,
     RegresionLogisticaResponse,
+    ValidacionProvincialResponse,
 )
 from app.services.data_service import DataService, get_data_service
 
@@ -54,3 +55,16 @@ def get_regression_tree(
         return service.get_regression_tree()
     except FileNotFoundError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
+
+
+@router.get("/validacion-provincial", response_model=ValidacionProvincialResponse)
+def get_provincial_validation(
+    service: DataService = Depends(get_data_service),
+) -> ValidacionProvincialResponse:
+    try:
+        return service.get_provincial_validation()
+    except (OSError, ValueError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Resultados provinciales no disponibles. Ejecute python -m src.validacion_provincial.",
+        ) from error
