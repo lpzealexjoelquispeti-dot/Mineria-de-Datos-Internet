@@ -1442,8 +1442,8 @@
       {
         "feature": "tot_pers",
         "variable_original": "tot_pers",
-        "categoria_codigo": NaN,
-        "categoria": NaN,
+        "categoria_codigo": null,
+        "categoria": null,
         "importancia": 0.03466811726522854
       },
       {
@@ -1477,8 +1477,8 @@
       {
         "feature": "v13_habitac",
         "variable_original": "v13_habitac",
-        "categoria_codigo": NaN,
-        "categoria": NaN,
+        "categoria_codigo": null,
+        "categoria": null,
         "importancia": 0.0018400075843505504
       },
       {
