@@ -13,6 +13,7 @@ const Logistic = lazy(() => import("../components/ModelViews").then(({ LogisticV
 const Classifier = lazy(() => import("../components/ModelViews").then(({ TreeView }) => ({ default: TreeView })));
 const Comparison = lazy(() => import("../components/ModelViews").then(({ ComparisonView }) => ({ default: ComparisonView })));
 const Regression = lazy(() => import("../components/ModelViews").then(({ RegressionView }) => ({ default: RegressionView })));
+const Provincial = lazy(() => import("../components/ProvincialValidationSection").then(({ ProvincialValidationSection }) => ({ default: ProvincialValidationSection })));
 const Evaluation = lazy(() => import("../components/ModelViews").then(({ EvaluationView }) => ({ default: EvaluationView })));
 const Clusters = lazy(() => import("../components/KMeansSection").then(({ KMeansSection }) => ({ default: KMeansSection })));
 
@@ -26,6 +27,7 @@ const NAVIGATION = [
     { id: "clasificacion", label: "Árbol de clasificación" },
     { id: "comparacion", label: "Comparación de clasificadores" },
     { id: "regresion", label: "Árbol de regresión municipal" },
+    { id: "validacion-provincial", label: "Validación por provincias" },
     { id: "segmentacion", label: "Segmentación K-Means" },
     { id: "evaluacion", label: "Evaluación integral" },
     { id: "hallazgos", label: "Hallazgos y recomendaciones" },
@@ -76,6 +78,7 @@ const views: Record<Page, ComponentType> = {
   clasificacion: Classifier,
   comparacion: Comparison,
   regresion: Regression,
+  "validacion-provincial": Provincial,
   segmentacion: Clusters,
   evaluacion: Evaluation,
   hallazgos: () => <><FindingsView /><Evidence result="results/resumen_eda.json · results/tablas/areas.csv"

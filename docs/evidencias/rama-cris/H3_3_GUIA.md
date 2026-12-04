@@ -1,5 +1,7 @@
 # H3_3: árbol de regresión de conectividad municipal
 
+> Esta guía documenta la [variante H3_3 de Cristopher](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/tree/8819a14), con 27 municipios reservados para prueba. Para reproducirla, usa el código del commit enlazado. Sus resultados se conservan en [esta carpeta de evidencia](./). La entrega final usa el modelo municipal integrado de 18 municipios de prueba y la validación complementaria por provincia.
+
 Responsable: Cristopher Iori Lazcano Gutierrez. Materia: Minería de Datos,
 UNIFRANZ, gestión 2026-2. Docente: Enrique Alejandro Laurel Cossio.
 

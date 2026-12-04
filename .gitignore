@@ -34,3 +34,7 @@ frontend/.env
 /results/datos/
 /outputs/datos/
 /ejecuciones/
+
+# Figuras y documentos regenerados para la defensa.
+/results/defensa/
+/outputs/defensa/

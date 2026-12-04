@@ -14,6 +14,7 @@ app = FastAPI(
         "en el departamento de La Paz."
     ),
     version="1.0.0",
+    telemetry={"logs": False},
 )
 
 app.add_middleware(

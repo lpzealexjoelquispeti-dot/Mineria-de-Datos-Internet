@@ -270,26 +270,29 @@ def buscar_hiperparametros(X_train: pd.DataFrame, y_train: pd.Series,
     return search
 
 
-def seleccionar_variante(comparison: list[dict[str, Any]]) -> dict[str, Any]:
+def seleccionar_variante(comparison: list[dict[str, Any]], *,
+                         incluir_variante_c: bool = True) -> dict[str, Any]:
     """Selección solo por MSE CV train. No recibe test ni métricas externas.
 
     Entre candidatos prácticamente equivalentes se prefiere B, C, A.
+    El protocolo provincial original compara exclusivamente A y B.
     B y C respetan la categoría abierta 8; B conserva denominadores válidos.
     """
     scores = {row["variante"]: float(row["best_mse_cv"]) for row in comparison}
-    if (set(scores) != set(FEATURE_SETS) or len(comparison) != len(scores)
+    preference = ("B", "C", "A") if incluir_variante_c else ("B", "A")
+    if (set(scores) != set(preference) or len(comparison) != len(scores)
             or not all(np.isfinite(v) and v >= 0 for v in scores.values())):
-        raise ValueError("Se requieren MSE CV finitos de las tres variantes A/B/C")
+        raise ValueError(f"Se requieren MSE CV finitos para las variantes {', '.join(sorted(preference))}")
     difference = scores["B"] - scores["A"]
     tolerance = CV_TIE_ATOL + CV_TIE_RTOL * min(scores.values())
-    equivalent = [name for name in ("B", "C", "A") if scores[name] - min(scores.values()) <= tolerance]
+    equivalent = [name for name in preference if scores[name] - min(scores.values()) <= tolerance]
     selected = equivalent[0]
     tie = len(equivalent) > 1
     return {"variante": selected, "variables": FEATURE_SETS[selected],
             "criterio": SELECTED_FEATURE_SET, "diferencia_mse_b_menos_a": difference,
             "empate_equivalente": tie, "tolerancia_absoluta_pp2": CV_TIE_ATOL,
             "tolerancia_relativa": CV_TIE_RTOL, "tolerancia_aplicada_pp2": tolerance,
-            "motivo": "MSE CV prácticamente equivalente; se aplica la preferencia B, C, A."
+            "motivo": f"MSE CV prácticamente equivalente. Orden de preferencia {', '.join(preference)}."
             if tie else f"Variante {selected} tiene menor MSE medio de validación cruzada sobre train."}
 
 

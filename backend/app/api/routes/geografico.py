@@ -5,9 +5,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.schemas.responses import (
     ArbolClasificacionResponse,
     ArbolRegresionResponse,
+    DetalleProvinciaResponse,
     DistribucionResponse,
     OutliersResponse,
     RegresionLogisticaResponse,
+    ValidacionProvincialResponse,
 )
 from app.services.data_service import DataService, get_data_service
 
@@ -54,3 +56,33 @@ def get_regression_tree(
         return service.get_regression_tree()
     except FileNotFoundError as error:
         raise HTTPException(status_code=503, detail=str(error)) from error
+
+
+@router.get("/validacion-provincial", response_model=ValidacionProvincialResponse)
+def get_provincial_validation(
+    service: DataService = Depends(get_data_service),
+) -> ValidacionProvincialResponse:
+    try:
+        return service.get_provincial_validation()
+    except (OSError, ValueError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Resultados provinciales no disponibles. Ejecute python -m src.validacion_provincial.",
+        ) from error
+
+
+@router.get("/validacion-provincial/{codigo}", response_model=DetalleProvinciaResponse)
+def get_provincial_detail(
+    codigo: str,
+    service: DataService = Depends(get_data_service),
+) -> DetalleProvinciaResponse:
+    try:
+        detail = service.get_provincial_detail(codigo)
+    except (OSError, KeyError, ValueError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Predicciones provinciales no disponibles. Ejecute python -m src.validacion_provincial.",
+        ) from error
+    if detail is None:
+        raise HTTPException(status_code=404, detail="Provincia no incluida en la validación.")
+    return detail

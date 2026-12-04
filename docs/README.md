@@ -19,3 +19,47 @@ Los informes de las primeras fases conservan las rutas y observaciones de su fec
 - [Pruebas del dashboard](23_PRUEBAS_DASHBOARD.md)
 - [Guía de demostración](24_GUIA_DEMOSTRACION_SISTEMA.md)
 - [Auditoría y refinamiento visual](auditoria/25_AUDITORIA_Y_REFINAMIENTO_VISUAL.md)
+
+## Informe y presentación finales
+
+- [Informe final ampliado en PDF](Informe_Final_ROCKY_Capitulos_Ampliados.pdf)
+- [Presentación final de nueve diapositivas en PDF](Presentacion_ROCKY_Defensa_Breve.pdf)
+- [Presentación editable con notas del expositor](Presentacion_ROCKY_Defensa_Breve.pptx)
+
+## Evidencia reproducible
+
+| Resultado | Insumo o salida versionada | Procedimiento |
+| --- | --- | --- |
+| Universo TIC y brecha departamental urbano-rural | `results/resumen_eda.json`, `results/tablas/areas.csv` | `python -m src.pipeline` |
+| Regresión logística y árbol de clasificación | `results/modelado/comparacion_modelos_clasificacion.csv` | `python scripts/entrenar_regresion_logistica.py` y `python scripts/entrenar_arbol_clasificacion.py` |
+| Árbol de regresión y predictor base municipal | `results/modelado/comparacion_baseline_arbol_regresion.csv` | `python scripts/entrenar_arbol_regresion.py` |
+| Validación complementaria con provincias reservadas | `results/validacion_provincial/` | `python -m src.validacion_provincial` |
+| Segmentación municipal de referencia | `results/modelado/kmeans_evaluacion.csv` | `notebooks/H4_1_KMeans_Internet_LaPaz.ipynb` |
+| Prioridades territoriales y sensibilidad del indicador | `results/priorizacion/` | `python -m src.priorizacion_municipal` |
+| Figuras de acceso por área, sensibilidad de clasificación y error provincial | Tablas de áreas, matrices de confusión y errores provinciales en `results/` | `python scripts/graficos_defensa.py` |
+| Estabilidad de K-Means y perfiles de los otros 85 municipios | `results/estabilidad_kmeans/` | `python -m src.estabilidad_kmeans` |
+
+El README principal indica dónde obtener los originales para ejecutar los
+entrenamientos. Los tres análisis complementarios se ejecutan con los CSV
+versionados. Para regenerar los PDF de referencia desde las salidas, en `ejecuciones/pdf-referencia/`.
+
+```bash
+python -m pip install -r docs/requirements.txt
+python scripts/exportar_entrega_pdf.py
+```
+
+## Material de avances
+
+- [Informe reproducible de referencia](Informe_Final_Conectividad_La_Paz.pdf)
+- [Diapositivas reproducibles de referencia](Presentacion_Final_Conectividad_La_Paz.pdf)
+
+La [presentación inicial](historico/Presentacion.pptx), los [Excel de trabajo](../data/historico/) y el [notebook de evaluación inicial](../notebooks/avances/) se conservan en sus carpetas de referencia.
+
+- [Informe de avance de la fase 2](historico/Proyecto_DM_Fase2_UNIFRANZ_clasificacion_6_paginas.pdf)
+- [Guía H3_3 de Cristopher](evidencias/rama-cris/H3_3_GUIA.md) y [resultados de su variante municipal](evidencias/rama-cris/)
+
+## Contribuciones complementarias
+
+- Validación provincial, verificación de tasas frente al EDA y análisis del error por provincia. [Validación provincial](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/eaca01c) · [Error provincial](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/2fcf632)
+- Sensibilidad de la priorización territorial y estabilidad de los perfiles de segmentación. [Priorización](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/4085b4d) · [Estabilidad de K-Means](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/8d5f4f4)
+- Informe ampliado y presentación final con notas del expositor. [Archivos originales de la defensa](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/29f5509)

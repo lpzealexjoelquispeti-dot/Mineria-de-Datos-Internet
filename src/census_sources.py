@@ -20,7 +20,7 @@ def verificar_archivos(files: dict[str, Path], previous: dict[str, Any] | None =
     """
     result = {}
     for name, path in files.items():
-        result[name] = {"ruta": path.relative_to(root).as_posix() if root else str(path),
+        result[name] = {"ruta": path.relative_to(root).as_posix() if root else path.as_posix(),
                         "bytes": path.stat().st_size, "sha256": sha256(path)}
         if previous is not None:
             expected = previous.get(name)

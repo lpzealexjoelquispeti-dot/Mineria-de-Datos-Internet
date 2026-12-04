@@ -246,6 +246,7 @@ main {
 .model-card__heading { display: flex; align-items: end; justify-content: space-between; gap: 16px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
 .model-card__heading h3 { margin: 4px 0 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.3rem; }
 .model-card__heading > span { color: var(--cyan); font-size: .8rem; font-weight: 750; }
+.provincial-chart { height: 350px; min-width: 0; }
 .confusion-wrap { position: relative; padding: 46px 14px 10px 62px; }
 .confusion-axis { position: absolute; color: var(--muted); font-size: .68rem; font-weight: 750; text-transform: uppercase; letter-spacing: .08em; }
 .confusion-axis--top { top: 16px; left: 58%; transform: translateX(-50%); }

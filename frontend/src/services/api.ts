@@ -10,6 +10,8 @@ import type {
   MetricFilter,
   OrderFilter,
   OutliersResponse,
+  ProvincialDetailResponse,
+  ProvincialValidationResponse,
   Resumen,
   TerritoriosResponse,
   KMeansResponse,
@@ -38,6 +40,13 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 
 export const api = {
+  validacionProvincial: (signal?: AbortSignal) =>
+    request<ProvincialValidationResponse>("/api/mineria/validacion-provincial", signal),
+  detalleProvincial: (code: string, signal?: AbortSignal) =>
+    request<ProvincialDetailResponse>(
+      `/api/mineria/validacion-provincial/${encodeURIComponent(code)}`,
+      signal,
+    ),
   nivelesClasificacion: () => request<TreeNode>("/api/mineria/arbol-clasificacion/niveles"),
   kmeans: async () => {
     const result = await request<KMeansResponse>("/api/mineria/kmeans");

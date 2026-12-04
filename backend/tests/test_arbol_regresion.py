@@ -61,7 +61,7 @@ async def test_endpoint_needs_only_json_and_keeps_negative_r2(tmp_path):
     raw["metricas"]["test"]["r2"] = -0.75
     folder = tmp_path / "modelado"
     folder.mkdir()
-    (folder / "metricas_arbol_regresion.json").write_text(json.dumps(raw))
+    (folder / "metricas_arbol_regresion.json").write_text(json.dumps(raw), encoding="utf-8")
     app.dependency_overrides[get_data_service] = lambda: DataService(tmp_path)
     try:
         response = await get("/api/mineria/arbol-regresion")

@@ -4,7 +4,7 @@
 
 Aplicación web de solo lectura para visualizar y explorar el análisis del acceso a Internet fijo y móvil en el departamento de La Paz a partir del **Censo de Población y Vivienda 2024**.
 
-El proyecto reúne el EDA, la regresión logística, el árbol de clasificación, el árbol de regresión municipal y la segmentación K-Means. FastAPI expone los artefactos procesados y React los organiza en trece módulos para recorrer el análisis y su evaluación.
+El proyecto reúne el EDA, la regresión logística, el árbol de clasificación, el árbol de regresión municipal y la segmentación K-Means. FastAPI expone los artefactos procesados y React los organiza en catorce módulos para recorrer el análisis y su evaluación.
 
 La unidad de análisis del EDA y H3_1/H3_2 es el registro de vivienda. H3_3 y H4_1 usan una fila por municipio. El universo TIC comprende viviendas particulares (tipos 1–6) con personas presentes (ocupación 0/1). Los registros fuera de ese universo no se consideran viviendas sin Internet.
 
@@ -524,6 +524,23 @@ Mineria-de-Datos-Internet/
 ```
 
 El [índice de documentación](docs/README.md) reúne las decisiones, las fuentes, los informes de integración y la matriz de resultados. Para contribuir, aplica el [flujo de ramas del equipo](CONTRIBUTING.md).
+
+## Análisis complementarios
+
+- **Validación provincial.** Reserva una provincia completa por iteración. Compara las variantes A/B mediante validación agrupada dentro de las provincias de entrenamiento y las contrasta con la media del entrenamiento. Abarca 87 municipios de 20 provincias. El árbol obtiene un MAE de 5,06 pp frente a 9,51 pp de la referencia y un error menor en 17 provincias. Este protocolo complementa la prueba oficial H3.3 de 18 municipios. Consulta el módulo [Validación por provincias](http://127.0.0.1:5173/#validacion-provincial) y los [artefactos](results/validacion_provincial/).
+- **Priorización territorial.** Compara el orden por tasa y número de viviendas sin acceso, además de la sensibilidad al denominador. [Artefactos](results/priorizacion/)
+- **Estabilidad de K-Means.** Contrasta semillas, escaladores y el subconjunto de 85 municipios que resulta al separar La Paz y El Alto. La segmentación de referencia conserva los 87 municipios. [Artefactos](results/estabilidad_kmeans/)
+
+Los análisis pueden regenerarse con los agregados versionados y las dependencias de Python.
+
+```bash
+python -m src.validacion_provincial
+python -m src.priorizacion_municipal
+python -m src.estabilidad_kmeans
+python scripts/graficos_defensa.py
+```
+
+La [documentación de entrega](docs/README.md#informe-y-presentación-finales) enlaza el informe, la presentación PDF y su versión editable.
 
 ## Criterios estadísticos y limitaciones
 
