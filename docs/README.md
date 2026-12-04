@@ -58,6 +58,8 @@ La [presentación inicial](historico/Presentacion.pptx), los [Excel de trabajo](
 - [Informe de avance de la fase 2](historico/Proyecto_DM_Fase2_UNIFRANZ_clasificacion_6_paginas.pdf)
 - [Guía H3_3 de Cristopher](evidencias/rama-cris/H3_3_GUIA.md) y [resultados de su variante municipal](evidencias/rama-cris/)
 
+- [Variables de K-Means y lectura de la evaluación para la defensa](MEJORAS_DEFENSA_KMEANS.md)
+
 ## Contribuciones complementarias
 
 - Validación provincial, verificación de tasas frente al EDA y análisis del error por provincia. [Validación provincial](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/eaca01c) · [Error provincial](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/2fcf632)
