@@ -230,6 +230,20 @@ class ValidacionProvincialResponse(BaseModel):
     provincias: list[ErrorProvincia]
 
 
+class PrediccionProvincial(BaseModel):
+    municipio_codigo: str
+    municipio: str
+    observado_pp: float = Field(ge=0, le=100)
+    pred_arbol_pp: float = Field(ge=0, le=100)
+    pred_base_pp: float = Field(ge=0, le=100)
+    residuo_arbol_pp: float = Field(ge=-100, le=100)
+
+
+class DetalleProvinciaResponse(BaseModel):
+    provincia: ErrorProvincia
+    predicciones: list[PrediccionProvincial]
+
+
 class RegressionFeatureSelection(BaseModel):
     variante: Literal["A", "B"]
     variables: list[str]

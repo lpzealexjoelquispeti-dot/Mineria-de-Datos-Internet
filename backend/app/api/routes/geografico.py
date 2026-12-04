@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from app.schemas.responses import (
     ArbolClasificacionResponse,
     ArbolRegresionResponse,
+    DetalleProvinciaResponse,
     DistribucionResponse,
     OutliersResponse,
     RegresionLogisticaResponse,
@@ -68,3 +69,20 @@ def get_provincial_validation(
             status_code=503,
             detail="Resultados provinciales no disponibles. Ejecute python -m src.validacion_provincial.",
         ) from error
+
+
+@router.get("/validacion-provincial/{codigo}", response_model=DetalleProvinciaResponse)
+def get_provincial_detail(
+    codigo: str,
+    service: DataService = Depends(get_data_service),
+) -> DetalleProvinciaResponse:
+    try:
+        detail = service.get_provincial_detail(codigo)
+    except (OSError, KeyError, ValueError) as error:
+        raise HTTPException(
+            status_code=503,
+            detail="Predicciones provinciales no disponibles. Ejecute python -m src.validacion_provincial.",
+        ) from error
+    if detail is None:
+        raise HTTPException(status_code=404, detail="Provincia no incluida en la validación.")
+    return detail

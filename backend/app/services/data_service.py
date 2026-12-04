@@ -17,6 +17,7 @@ from app.schemas.responses import (
     AreaConectividad,
     AreaResponse,
     CalidadResponse,
+    DetalleProvinciaResponse,
     DistribucionItem,
     DistribucionResponse,
     ErrorProvincia,
@@ -25,6 +26,7 @@ from app.schemas.responses import (
     MetadataResponse,
     Outlier,
     OutliersResponse,
+    PrediccionProvincial,
     RegresionLogisticaResponse,
     ResumenResponse,
     TerritorioConectividad,
@@ -382,6 +384,36 @@ class DataService:
             if not isclose(weighted / summary.municipios, overall, abs_tol=1e-8):
                 raise ValueError("El MAE municipal difiere del resumen.")
         return ValidacionProvincialResponse(resumen=summary, provincias=provinces)
+
+    @lru_cache(maxsize=1)
+    def provincial_predictions(self) -> tuple[dict[str, str], ...]:
+        path = self.outputs_dir / "validacion_provincial" / "predicciones.csv"
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            return tuple(csv.DictReader(stream))
+
+    def get_provincial_detail(self, code: str) -> DetalleProvinciaResponse | None:
+        summary = self.get_provincial_validation()
+        province = next((item for item in summary.provincias if item.provincia_codigo == code), None)
+        if province is None:
+            return None
+        predictions = [
+            PrediccionProvincial.model_validate({
+                **row, "observado_pp": row["PORCENTAJE_ACCESO_INTERNET"],
+            })
+            for row in self.provincial_predictions()
+            if row["provincia_codigo"] == code
+        ]
+        codes = {prediction.municipio_codigo for prediction in predictions}
+        if len(predictions) != province.municipios or len(codes) != len(predictions):
+            raise ValueError("Las predicciones no coinciden con el total provincial.")
+        predictions.sort(key=lambda row: (-abs(row.residuo_arbol_pp), row.municipio_codigo))
+        if not isclose(
+            sum(abs(row.residuo_arbol_pp) for row in predictions) / province.municipios,
+            province.mae_arbol_pp,
+            abs_tol=1e-8,
+        ):
+            raise ValueError("El error de las predicciones difiere del resumen provincial.")
+        return DetalleProvinciaResponse(provincia=province, predicciones=predictions)
 
 
 @lru_cache(maxsize=1)
