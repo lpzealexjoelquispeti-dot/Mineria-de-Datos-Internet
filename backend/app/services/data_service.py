@@ -151,6 +151,7 @@ class DataService:
             sin_especificar=_indicator(
                 row["algun_sin_especificar"], row["pct_sin_especificar"]
             ),
+            provincia_codigo=row.get("provincia_codigo"),
         )
 
     def get_areas(self) -> AreaResponse:
@@ -196,6 +197,16 @@ class DataService:
             rows = list(self.table("municipios_area"))
             expected = "Urbana" if area == "urbana" else "Rural"
             rows = [row for row in rows if row["area_label"] == expected]
+        if kind == "municipio":
+            try:
+                correspondencia = self.table("correspondencia_geografica")
+            except FileNotFoundError:
+                correspondencia = ()
+            provincias = {
+                row["municipio_codigo"]: row["provincia_codigo"]
+                for row in correspondencia
+            }
+            rows = [dict(row, provincia_codigo=provincias.get(row["municipio_codigo"])) for row in rows]
         selected = sort_territories(rows, metric, order, limit)
         return TerritoriosResponse(
             items=[self.territory(row, kind) for row in selected],

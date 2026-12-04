@@ -1,0 +1,157 @@
+{
+  "id": 0,
+  "nivel": 0,
+  "variable": "categoricas__v19d_celular_2",
+  "umbral": 0.5,
+  "casos_train": 831472,
+  "clase_mayoritaria": 1,
+  "truncado": false,
+  "hijos": [
+    {
+      "id": 1,
+      "nivel": 1,
+      "variable": "categoricas__v19c_compu_2",
+      "umbral": 0.5,
+      "casos_train": 757305,
+      "clase_mayoritaria": 1,
+      "truncado": false,
+      "hijos": [
+        {
+          "id": 2,
+          "nivel": 2,
+          "variable": "categoricas__urbrur_1",
+          "umbral": 0.5,
+          "casos_train": 300885,
+          "clase_mayoritaria": 1,
+          "truncado": false,
+          "hijos": [
+            {
+              "id": 3,
+              "nivel": 3,
+              "variable": "categoricas__v09_energia_5",
+              "umbral": 0.5,
+              "casos_train": 25131,
+              "clase_mayoritaria": 1,
+              "truncado": true,
+              "hijos": []
+            },
+            {
+              "id": 92,
+              "nivel": 3,
+              "variable": "numericas__tot_pers",
+              "umbral": 1.5,
+              "casos_train": 275754,
+              "clase_mayoritaria": 1,
+              "truncado": true,
+              "hijos": []
+            }
+          ]
+        },
+        {
+          "id": 189,
+          "nivel": 2,
+          "variable": "categoricas__urbrur_1",
+          "umbral": 0.5,
+          "casos_train": 456420,
+          "clase_mayoritaria": 1,
+          "truncado": false,
+          "hijos": [
+            {
+              "id": 190,
+              "nivel": 3,
+              "variable": "numericas__tot_pers",
+              "umbral": 2.5,
+              "casos_train": 233540,
+              "clase_mayoritaria": 1,
+              "truncado": true,
+              "hijos": []
+            },
+            {
+              "id": 303,
+              "nivel": 3,
+              "variable": "numericas__tot_pers",
+              "umbral": 1.5,
+              "casos_train": 222880,
+              "clase_mayoritaria": 1,
+              "truncado": true,
+              "hijos": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 402,
+      "nivel": 1,
+      "variable": "categoricas__v19c_compu_2",
+      "umbral": 0.5,
+      "casos_train": 74167,
+      "clase_mayoritaria": 0,
+      "truncado": false,
+      "hijos": [
+        {
+          "id": 403,
+          "nivel": 2,
+          "variable": "categoricas__urbrur_1",
+          "umbral": 0.5,
+          "casos_train": 5294,
+          "clase_mayoritaria": 1,
+          "truncado": false,
+          "hijos": [
+            {
+              "id": 404,
+              "nivel": 3,
+              "variable": "categoricas__v09_energia_5",
+              "umbral": 0.5,
+              "casos_train": 2571,
+              "clase_mayoritaria": 0,
+              "truncado": true,
+              "hijos": []
+            },
+            {
+              "id": 485,
+              "nivel": 3,
+              "variable": "numericas__tot_pers",
+              "umbral": 1.5,
+              "casos_train": 2723,
+              "clase_mayoritaria": 1,
+              "truncado": true,
+              "hijos": []
+            }
+          ]
+        },
+        {
+          "id": 552,
+          "nivel": 2,
+          "variable": "categoricas__urbrur_1",
+          "umbral": 0.5,
+          "casos_train": 68873,
+          "clase_mayoritaria": 0,
+          "truncado": false,
+          "hijos": [
+            {
+              "id": 553,
+              "nivel": 3,
+              "variable": "categoricas__v09_energia_5",
+              "umbral": 0.5,
+              "casos_train": 49331,
+              "clase_mayoritaria": 0,
+              "truncado": true,
+              "hijos": []
+            },
+            {
+              "id": 600,
+              "nivel": 3,
+              "variable": "numericas__tot_pers",
+              "umbral": 1.5,
+              "casos_train": 19542,
+              "clase_mayoritaria": 0,
+              "truncado": true,
+              "hijos": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
