@@ -4,7 +4,7 @@ Team Rocky · 4 de diciembre de 2026 · Windows · `main` `91f7dd0e2e23c33162815
 
 ## Resultado ejecutivo
 
-Los seis originales censales se recuperaron y verificaron. El EDA volvió a producir 1.069.838 viviendas del universo TIC, 87 municipios y 20 provincias. Los entrenamientos de logística, árbol de clasificación y ambos árboles municipales reprodujeron las métricas guardadas. K-Means volvió a producir los mismos tres CSV. FastAPI y el dashboard React funcionan con el entorno local de compatibilidad documentado. Aprobaron 41 pruebas de `main` y 13 de `rama-cris`. Los informes de [métricas](04_METRICAS_Y_TRAZABILIDAD.md) y [reproducibilidad](05_REPRODUCIBILIDAD.md) detallan qué se recalculó o reejecutó.
+Los seis originales censales se recuperaron y verificaron. El EDA volvió a producir 1.069.838 viviendas del universo TIC, 87 municipios y 20 provincias. Los entrenamientos de logística, árbol de clasificación y ambos árboles municipales reprodujeron las métricas guardadas. K-Means volvió a producir los mismos tres CSV. FastAPI y el dashboard React funcionan con el entorno local de compatibilidad documentado. Aprobaron 41 pruebas de `main` y 13 de `rama-cris`. Los informes de [métricas](../metodologia/04_METRICAS_Y_TRAZABILIDAD.md) y [reproducibilidad](../reproducibilidad/05_REPRODUCIBILIDAD.md) detallan qué se recalculó o reejecutó.
 
 Las prioridades son fijar el entorno de Windows, corregir el JSON de clasificación que emite `NaN`, reconciliar las variantes de H3.3 sobre un protocolo común y regularizar el flujo de ramas y la estructura solicitada por el docente.
 

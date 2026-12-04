@@ -7,7 +7,7 @@ import pandas as pd
 
 
 def graficar(root: Path) -> None:
-    outputs = root / "outputs"
+    outputs = root / "results"
     tables = outputs / "tablas"
     directory = outputs / "graficos"
     directory.mkdir(parents=True, exist_ok=True)

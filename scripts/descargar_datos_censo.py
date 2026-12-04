@@ -14,8 +14,8 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "Base de datos CSV"
-MANIFEST = ROOT / "outputs/integridad_originales.json"
+DATA_DIR = ROOT / "data/originales"
+MANIFEST = ROOT / "data/manifiestos/integridad_originales.json"
 SOURCE_PAGE = "https://cpv2024.ine.gob.bo/index.php/principal/descargas/"
 URL = "https://nimbus.ine.gob.bo/index.php/s/qEmK9gnkGCZ3K7D/download"
 ZIP_NAME = "Base de datos CSV.zip"

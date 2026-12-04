@@ -1,3 +1,4 @@
+import csv
 import json
 import zipfile
 from pathlib import Path
@@ -9,6 +10,21 @@ from scripts import descargar_datos_censo as census
 from scripts.reproducir_proyecto import huellas, ordenar
 from src.kmeans import segmentar
 from src.resultados_trazables import _check
+
+
+def test_rutas_publicadas_de_trazabilidad_sin_microdatos():
+    root = Path(__file__).resolve().parents[1]
+    manifest = json.loads((root / "data/manifiestos/integridad_originales.json").read_text(encoding="utf-8"))
+    assert len({entry["archivo"] for entry in manifest}) == 6
+    with (root / "docs/metodologia/10_MATRIZ_TRAZABILIDAD.csv").open(encoding="utf-8-sig", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert rows and len({row["Identificador del resultado"] for row in rows}) == len(rows)
+    for row in rows:
+        artifact = row["Archivo de resultados"]
+        assert artifact.startswith("results/") and (root / artifact).is_file(), artifact
+        figure = row["Gráfico correspondiente"]
+        if figure.startswith("results/"):
+            assert (root / figure).is_file(), figure
 
 
 def test_zip_verificado_con_nombre_y_ruta_acentuados(tmp_path, monkeypatch):
@@ -50,7 +66,7 @@ def test_reutilizacion_preserva_orden_y_detecta_alteracion(tmp_path):
 
 
 def test_kmeans_determinista_sin_usar_acceso_combinado_en_el_ajuste():
-    municipalities = pd.read_csv(Path(__file__).resolve().parents[1] / "outputs/tablas/municipios.csv",
+    municipalities = pd.read_csv(Path(__file__).resolve().parents[1] / "results/tablas/municipios.csv",
                                  dtype={"municipio_codigo": str}, encoding="utf-8-sig")
     from threadpoolctl import threadpool_limits
 

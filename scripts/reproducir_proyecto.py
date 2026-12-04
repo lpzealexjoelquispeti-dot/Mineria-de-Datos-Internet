@@ -1,4 +1,4 @@
-"""Ejecuta y registra el flujo CPV 2024 sin escribir sobre outputs/ del repositorio."""
+"""Ejecuta y registra el flujo CPV 2024 sin escribir sobre results/ del repositorio."""
 
 from __future__ import annotations
 
@@ -61,7 +61,7 @@ def ejecutar_etapa(name: str, out: Path, data: Path) -> None:
         print(ejecutar(out), flush=True)
     elif name == "evaluacion":
         from src.resultados_trazables import evaluar_y_exportar
-        evaluar_y_exportar(out, ROOT / "outputs")
+        evaluar_y_exportar(out, ROOT / "results")
 
 
 def guardar(path: Path, state: dict) -> None:
@@ -89,7 +89,7 @@ def ejecutar(out: Path, data: Path, stages: list[str], jobs: int) -> None:
                             ("numpy", "pandas", "scipy", "scikit-learn", "statsmodels", "matplotlib",
                              "openpyxl", "joblib", "threadpoolctl")},
         }
-        artifacts = out / "outputs"
+        artifacts = out / "results"
         state = {"entorno": fingerprint, "fuentes": str(data), "etapas": {}, "archivos": {}}
         if progress.exists():
             state = json.loads(progress.read_text(encoding="utf-8"))

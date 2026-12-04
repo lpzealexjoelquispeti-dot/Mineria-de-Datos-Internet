@@ -225,18 +225,18 @@ def construir_dataset_municipal(
 def preparar_dataset_modelo(project_root: Path, prefer_cache: bool = True,
                             source_dir: Path | None = None) -> MunicipalDataset:
     sources = verificar_fuentes_censo(project_root, guardar=False, source_dir=source_dir)
-    source_dir = source_dir if source_dir is not None else project_root / "Base de datos CSV"
+    source_dir = source_dir if source_dir is not None else project_root / "data/originales"
     dictionary = read_dictionary(source_dir / "Diccionario de variables CPV 2024.xlsx")
-    cached = project_root / "outputs/datos/vivienda_lapaz_seleccion.csv.gz"
+    cached = project_root / "results/datos/vivienda_lapaz_seleccion.csv.gz"
     use_cache = prefer_cache and cached.is_file()
     data, national, _ = load_lapaz(source_dir / "Vivienda_CPV-2024.csv", cached,
                                    _code(dictionary, "dep_res_cod", "La Paz").zfill(2), use_cache)
-    eda = pd.read_csv(project_root / "outputs/tablas/municipios.csv",
+    eda = pd.read_csv(project_root / "results/tablas/municipios.csv",
                       dtype={"municipio_codigo": str})
     prepared = construir_dataset_municipal(data, dictionary, eda)
     prepared.audit.update({"fuentes_verificadas": sources, "registros_nacionales": int(national),
                            "fuente_datos": str(cached.relative_to(project_root)) if use_cache
-                           else "Base de datos CSV/Vivienda_CPV-2024.csv"})
+                           else "data/originales/Vivienda_CPV-2024.csv"})
     return prepared
 
 
@@ -466,21 +466,21 @@ def ejecutar_entrenamiento(project_root: Path, prefer_cache: bool = True,
         "contribuciones a la predicción; no permiten atribuir efectos causales."
     )
     artifacts = {
-        "dataset": "outputs/modelado/dataset_regresion_municipal.csv",
-        "metricas": "outputs/modelado/metricas_arbol_regresion.json",
-        "predicciones": "outputs/modelado/predicciones_arbol_regresion_test.csv",
-        "importancia": "outputs/modelado/importancia_variables_arbol_regresion.csv",
-        "gridsearch": "outputs/modelado/gridsearch_arbol_regresion.csv",
-        "comparacion": "outputs/modelado/comparacion_baseline_arbol_regresion.csv",
-        "particion": "outputs/modelado/particion_arbol_regresion.csv",
-        "comparacion_features": "outputs/modelado/comparacion_features_habitaciones.csv",
-        "fuentes_sha256": "outputs/modelado/fuentes_censo_sha256.json",
-        "reglas": "outputs/modelado/reglas_arbol_regresion.txt",
-        "folds_cv": "outputs/modelado/folds_cv_arbol_regresion.csv",
-        "modelo": "outputs/modelos/arbol_regresion.joblib",
-        "grafico_arbol": "outputs/graficos/arbol_regresion_niveles_0_3.png",
-        "grafico_predicciones": "outputs/graficos/regresion_real_vs_predicho.png",
-        "grafico_residuos": "outputs/graficos/residuos_arbol_regresion.png",
+        "dataset": "results/modelado/dataset_regresion_municipal.csv",
+        "metricas": "results/modelado/metricas_arbol_regresion.json",
+        "predicciones": "results/modelado/predicciones_arbol_regresion_test.csv",
+        "importancia": "results/modelado/importancia_variables_arbol_regresion.csv",
+        "gridsearch": "results/modelado/gridsearch_arbol_regresion.csv",
+        "comparacion": "results/modelado/comparacion_baseline_arbol_regresion.csv",
+        "particion": "results/modelado/particion_arbol_regresion.csv",
+        "comparacion_features": "results/modelado/comparacion_features_habitaciones.csv",
+        "fuentes_sha256": "results/modelado/fuentes_censo_sha256.json",
+        "reglas": "results/modelado/reglas_arbol_regresion.txt",
+        "folds_cv": "results/modelado/folds_cv_arbol_regresion.csv",
+        "modelo": "results/modelos/arbol_regresion.joblib",
+        "grafico_arbol": "results/graficos/arbol_regresion_niveles_0_3.png",
+        "grafico_predicciones": "results/graficos/regresion_real_vs_predicho.png",
+        "grafico_residuos": "results/graficos/residuos_arbol_regresion.png",
     }
     results = {
         "generado_en": datetime.now(timezone.utc).isoformat(),
@@ -559,7 +559,7 @@ def ejecutar_entrenamiento(project_root: Path, prefer_cache: bool = True,
         (project_root / artifacts["fuentes_sha256"]).write_text(
             json.dumps(prepared.audit["fuentes_verificadas"], ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8")
-        guardar_graficos(pipeline, predictions, project_root / "outputs/graficos")
+        guardar_graficos(pipeline, predictions, project_root / "results/graficos")
         (project_root / artifacts["metricas"]).write_text(
             json.dumps(results, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
     results["_runtime"] = {"pipeline": pipeline, "base": base, "baseline": dummy,

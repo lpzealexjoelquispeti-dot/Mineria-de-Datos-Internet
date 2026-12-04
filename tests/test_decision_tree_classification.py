@@ -31,7 +31,7 @@ def test_importancias_numericas_sin_categoria_y_json_estricto():
     def invalid(value):
         raise ValueError(f"Constante JSON no permitida: {value}")
 
-    path = Path(__file__).resolve().parents[1] / "outputs/modelado/metricas_arbol_clasificacion.json"
+    path = Path(__file__).resolve().parents[1] / "results/modelado/metricas_arbol_clasificacion.json"
     artifact = json.loads(path.read_text(encoding="utf-8"), parse_constant=invalid)
     missing = [record for record in artifact["importancia_variables"]["transformadas"] if record["categoria"] is None]
     assert {record["variable_original"] for record in missing} == {"tot_pers", "v13_habitac"}

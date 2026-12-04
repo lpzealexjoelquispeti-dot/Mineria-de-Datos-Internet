@@ -14,7 +14,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 class Settings:
     app_name: str = "Conectividad Digital en La Paz"
     api_prefix: str = "/api"
-    outputs_dir: Path = Path(os.getenv("CENSO_OUTPUTS_DIR", PROJECT_ROOT / "outputs"))
+    outputs_dir: Path = Path(os.getenv("CENSO_OUTPUTS_DIR", PROJECT_ROOT / "results"))
     cors_origins: tuple[str, ...] = tuple(
         origin.strip()
         for origin in os.getenv(

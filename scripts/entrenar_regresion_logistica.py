@@ -46,7 +46,7 @@ def main() -> None:
         "matriz_confusion_test": serializable["matriz_confusion_test"],
         "baseline": serializable["baseline"],
         "interpretacion": serializable["interpretacion_primera_iteracion"],
-        "salida": "outputs/modelado/metricas_regresion_logistica.json",
+        "salida": "results/modelado/metricas_regresion_logistica.json",
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 

@@ -17,12 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 def census(tmp_path_factory):
     from src.pipeline import load_lapaz, read_dictionary
 
-    data = ROOT / "Base de datos CSV"
+    data = ROOT / "data/originales"
     source = data / "Vivienda_CPV-2024.csv"
     dictionary_path = data / "Diccionario de variables CPV 2024.xlsx"
     if not source.is_file() or not dictionary_path.is_file():
         pytest.skip("Requiere Vivienda y Diccionario originales del CPV 2024")
-    cache = ROOT / "outputs/datos/vivienda_lapaz_seleccion.csv.gz"
+    cache = ROOT / "results/datos/vivienda_lapaz_seleccion.csv.gz"
     if not cache.is_file():
         cache = tmp_path_factory.mktemp("censo") / "vivienda.csv.gz"
     raw, _, _ = load_lapaz(source, cache, "02", cache.is_file())
@@ -31,7 +31,7 @@ def census(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def prepared(census):
-    eda = pd.read_csv(ROOT / "outputs/tablas/municipios.csv", dtype={"municipio_codigo": str})
+    eda = pd.read_csv(ROOT / "results/tablas/municipios.csv", dtype={"municipio_codigo": str})
     prepared = regression.construir_dataset_municipal(*census, eda)
     prepared.audit["fuentes_verificadas"] = regression.verificar_fuentes_censo(ROOT, guardar=False)
     return prepared
@@ -75,7 +75,7 @@ def test_one_numeric_continuous_target_per_municipality(prepared):
 
 
 def test_target_and_denominators_match_eda(prepared):
-    eda = pd.read_csv(ROOT / "outputs/tablas/municipios.csv", dtype={"municipio_codigo": str})
+    eda = pd.read_csv(ROOT / "results/tablas/municipios.csv", dtype={"municipio_codigo": str})
     audit = regression.validar_target_eda(prepared.dataset, eda)
     assert audit["coincide"]
     assert audit["max_diferencia_pp"] < 1e-8
@@ -91,7 +91,7 @@ def test_target_and_denominators_match_eda(prepared):
 @pytest.mark.parametrize("damage", ["value", "duplicate", "missing", "nan", "range", "name"])
 def test_invalid_target_or_geography_stops(damage, prepared):
     dataset = prepared.dataset.copy()
-    eda = pd.read_csv(ROOT / "outputs/tablas/municipios.csv", dtype={"municipio_codigo": str})
+    eda = pd.read_csv(ROOT / "results/tablas/municipios.csv", dtype={"municipio_codigo": str})
     if damage == "value":
         dataset.loc[0, regression.TARGET] += .01
     elif damage == "duplicate":
@@ -373,8 +373,8 @@ def test_sha256_deterministic_changed_content_and_previous_manifest(tmp_path):
 def test_source_verifier_checks_eda_and_does_not_overwrite_changed_source(tmp_path):
     import json
     from src.census_sources import SOURCE_NAMES, MANIFEST_PATH, verificar_fuentes_censo
-    source = tmp_path / "Base de datos CSV"
-    source.mkdir()
+    source = tmp_path / "data/originales"
+    source.mkdir(parents=True)
     for name in SOURCE_NAMES:
         (source / name).write_bytes(b"small fixture")
     first = verificar_fuentes_censo(tmp_path)
@@ -382,7 +382,7 @@ def test_source_verifier_checks_eda_and_does_not_overwrite_changed_source(tmp_pa
     original = manifest.read_bytes()
     assert verificar_fuentes_censo(tmp_path) == first
     manifest.unlink()
-    (tmp_path / "outputs/resumen_eda.json").write_text(json.dumps({"fuentes": first}))
+    (tmp_path / "results/resumen_eda.json").write_text(json.dumps({"fuentes": first}))
     (source / SOURCE_NAMES[0]).write_bytes(b"changed source")
     with pytest.raises(ValueError, match="resumen_eda"):
         verificar_fuentes_censo(tmp_path)
