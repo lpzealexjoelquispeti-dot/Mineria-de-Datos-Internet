@@ -2,7 +2,6 @@ import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   Line,
   LineChart,
   ReferenceLine,
@@ -11,13 +10,16 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useState } from "react";
 
 import type {
   DecisionTreeResponse,
   LogisticMetrics,
-  ModelComparison,
 } from "../types/api";
 import { formatNumber } from "../utils/format";
+import { graphUrl } from "../services/api";
+import { ChartTools, DataTable, decimal } from "./AnalysisUI";
+import { TreeLevels } from "./TreeLevels";
 
 
 const METRICS: Array<{ key: keyof LogisticMetrics; label: string }> = [
@@ -34,26 +36,16 @@ function percent(value: number) {
 }
 
 
-function comparisonRows(rows: ModelComparison[]) {
-  return METRICS.map(({ key, label }) => ({
-    metrica: label,
-    "Regresión Logística": rows.find((row) => row.modelo === "Regresión Logística")?.[key] ?? 0,
-    "Árbol de Decisión": rows.find((row) => row.modelo === "Árbol de Decisión")?.[key] ?? 0,
-  }));
-}
-
-
 export function DecisionTreeSection({ model }: { model: DecisionTreeResponse }) {
+  const [levelsOpen, setLevelsOpen] = useState(false);
   const matrix = model.matriz_confusion_test;
   const importance = model.importancia_variables.agregadas.slice(0, 7);
-  const comparison = comparisonRows(model.comparacion_modelos);
   const params = model.gridsearch.mejores_parametros;
 
   return (
     <section className="model-section tree-section" aria-labelledby="tree-title">
       <div className="model-hero model-hero--tree">
         <div>
-          <p className="section-number">08 · MODELO PREDICTIVO</p>
           <h2 id="tree-title">Árbol de Decisión — Clasificación</h2>
           <p>{model.objetivo}</p>
         </div>
@@ -117,21 +109,27 @@ export function DecisionTreeSection({ model }: { model: DecisionTreeResponse }) 
       <div className="dashboard-grid model-grid">
         <article className="model-card">
           <div className="model-card__heading">
-            <div><p className="section-number">CURVA ROC</p><h3>Capacidad de discriminación</h3></div>
+            <div><p className="section-number">Curva ROC</p><h3>La curva distingue errores y aciertos al variar el umbral</h3></div>
             <span>AUC {model.roc.auc_test.toFixed(3)}</span>
           </div>
+          <ChartTools title="Curva ROC del árbol de clasificación" source="INE · results/modelado/metricas_arbol_clasificacion.json" filename="arbol-clasificacion-roc"
+            legend={["X: tasa de falsos positivos · Y: tasa de verdaderos positivos", "Línea discontinua: referencia al azar"]}>
           <div className="model-roc">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={model.roc.puntos} margin={{ top: 12, right: 18, bottom: 8, left: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#d6e0e8" />
                 <XAxis dataKey="fpr" type="number" domain={[0, 1]} tickFormatter={(value) => Number(value).toFixed(1)} />
                 <YAxis dataKey="tpr" type="number" domain={[0, 1]} tickFormatter={(value) => Number(value).toFixed(1)} />
-                <Tooltip formatter={(value: number) => value.toFixed(3)} labelFormatter={(value) => `FPR ${Number(value).toFixed(3)}`} />
+                <Tooltip formatter={(value: number) => value.toFixed(3)} labelFormatter={(value, payload) => {
+                  const threshold: number | null | undefined = payload[0]?.payload.threshold;
+                  return "Falsos positivos " + decimal(Number(value), 3) + " · umbral " + (threshold == null ? "No disponible" : decimal(threshold, 3));
+                }} />
                 <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 1, y: 1 }]} stroke="#9aa9b6" strokeDasharray="5 5" />
                 <Line type="stepAfter" dataKey="tpr" name="TPR" stroke="#b26128" strokeWidth={3} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
+          </ChartTools>
         </article>
 
         <article className="model-card">
@@ -139,6 +137,7 @@ export function DecisionTreeSection({ model }: { model: DecisionTreeResponse }) 
             <div><p className="section-number">IMPORTANCIA AGREGADA</p><h3>Variables originales</h3></div>
             <span>Suma {model.importancia_variables.suma_agregada.toFixed(3)}</span>
           </div>
+          <ChartTools title="Importancia agregada de variables del árbol" source="INE · results/modelado/importancia_variables_arbol_agregada.csv" filename="arbol-clasificacion-importancia">
           <div className="importance-chart">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={importance} layout="vertical" margin={{ top: 10, right: 24, bottom: 10, left: 12 }}>
@@ -150,28 +149,29 @@ export function DecisionTreeSection({ model }: { model: DecisionTreeResponse }) 
               </BarChart>
             </ResponsiveContainer>
           </div>
+          </ChartTools>
+          <p className="model-disclaimer">Predictores con mayor contribución al criterio del árbol. Su importancia no prueba causalidad.</p>
         </article>
       </div>
 
-      <article className="model-card model-card--comparison">
-        <div className="model-card__heading">
-          <div><p className="section-number">COMPARACIÓN DE MODELOS DE CLASIFICACIÓN</p><h3>Regresión Logística vs. Árbol de Decisión</h3></div>
-          <span>Mismo test · {formatNumber(model.particion.test)} casos</span>
-        </div>
-        <div className="comparison-chart">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={comparison} margin={{ top: 20, right: 18, bottom: 8, left: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e1e7ec" />
-              <XAxis dataKey="metrica" />
-              <YAxis domain={[0, 1]} tickFormatter={(value) => `${(Number(value) * 100).toFixed(0)} %`} />
-              <Tooltip formatter={(value: number) => percent(value)} />
-              <Legend />
-              <Bar dataKey="Regresión Logística" fill="#167f87" radius={[5, 5, 0, 0]} />
-              <Bar dataKey="Árbol de Decisión" fill="#b26128" radius={[5, 5, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <p className="model-disclaimer">La comparación usa los mismos registros, índices de test, target, variables y partición. Las barras presentan resultados; no establecen automáticamente un modelo ganador.</p>
+      <DataTable title="Entrenamiento, prueba y sensibilidad al umbral" filename="arbol-clasificacion-metricas"
+        headers={["Métrica", "Train estándar", "Test estándar", "Train Youden", "Test Youden"]}
+        rows={METRICS.map(({ label, key }) => [label, model.metricas.train[key], model.metricas.test[key],
+          model.seleccion_umbral_roc.metricas_train[key], model.seleccion_umbral_roc.metricas_test[key]])}
+        formatted={(row, column) => column === 0 ? row[0] : row[0] === "ROC-AUC" ? decimal(Number(row[column]), 3) : percent(Number(row[column]))} />
+      <p className="insight-line">El umbral alternativo fue seleccionado en {model.seleccion_umbral_roc.origen}. Comparar ambos umbrales permite ver cómo cambian los falsos positivos y la detección de viviendas con acceso.</p>
+      <article className="model-card">
+        <h3>Cómo seguir una regla de decisión</h3>
+        <p>En cada nodo se contrasta una variable con su umbral. Si se cumple la condición se sigue la rama izquierda. La hoja indica la clase predicha.</p>
+        <details className="evidence" onToggle={(event) => setLevelsOpen(event.currentTarget.open)}><summary>Explorar los primeros niveles del árbol</summary>
+          {levelsOpen && <TreeLevels />}
+        </details>
+        <details className="evidence"><summary>Ver gráfico publicado del árbol</summary>
+          <figure className="tree-figure">
+            <img src={graphUrl("arbol-clasificacion")} loading="lazy" alt="Primeros niveles del árbol de clasificación entrenado con datos censales" />
+            <figcaption>{model.estructura_arbol.nota_visualizacion} <a href={graphUrl("arbol-clasificacion")} target="_blank" rel="noreferrer">Abrir el PNG a tamaño original</a></figcaption>
+          </figure>
+        </details>
       </article>
     </section>
   );

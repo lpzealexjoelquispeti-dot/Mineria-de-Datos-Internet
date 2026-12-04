@@ -12,10 +12,16 @@ import type {
   OutliersResponse,
   Resumen,
   TerritoriosResponse,
+  KMeansResponse,
+  Preparation,
+  Quality,
+  Traceability,
+  TreeNode,
 } from "../types/api";
 
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
+export const graphUrl = (name: string) => API_URL + "/api/graficos/" + name;
 
 
 async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
@@ -24,13 +30,28 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
     signal,
   });
   if (!response.ok) {
-    throw new Error(`La API respondió con estado ${response.status}.`);
+    const body: { detail?: unknown } | null = await response.json().catch(() => null);
+    throw new Error(typeof body?.detail === "string" ? body.detail : "La API respondió con estado " + response.status + ".");
   }
   return (await response.json()) as T;
 }
 
 
 export const api = {
+  nivelesClasificacion: () => request<TreeNode>("/api/mineria/arbol-clasificacion/niveles"),
+  kmeans: async () => {
+    const result = await request<KMeansResponse>("/api/mineria/kmeans");
+    if (!Array.isArray(result.perfiles) || !Array.isArray(result.evaluacion) ||
+        !Array.isArray(result.municipios) || result.municipios.length !== result.municipios_analizados ||
+        result.perfiles.length !== result.k_seleccionado || !Number.isFinite(result.silueta_media)) {
+      throw new Error("La respuesta de K-Means tiene una estructura inesperada.");
+    }
+    return result;
+  },
+  preparacion: () => request<Preparation>("/api/preparacion"),
+  calidad: () => request<Quality>("/api/calidad"),
+  trazabilidad: () => request<Traceability>("/api/trazabilidad"),
+  provincias: () => request<TerritoriosResponse>("/api/conectividad/provincias"),
   arbolRegresion: (signal?: AbortSignal) =>
     request<RegressionTreeResponse>("/api/mineria/arbol-regresion", signal),
   resumen: (signal?: AbortSignal) => request<Resumen>("/api/resumen", signal),

@@ -10,3 +10,11 @@
 | [Preparación de entrega](entrega_final/18_PLAN_PUBLICACION_GITHUB.md) | Plan de publicación y [rúbrica actualizada](entrega_final/19_CUMPLIMIENTO_RUBRICA_ACTUALIZADO.md). |
 
 Los informes de las primeras fases conservan las rutas y observaciones de su fecha, cuando la carpeta de salidas se llamaba `outputs/` y la de originales `Base de datos CSV/`. La matriz vigente y las guías operativas usan `results/` y `data/originales/`.
+
+## Dashboard analítico
+
+- [Dashboard final](20_DASHBOARD_FINAL.md)
+- [Integración de K-Means](21_INTEGRACION_KMEANS.md)
+- [Trazabilidad de visualizaciones](22_TRAZABILIDAD_VISUALIZACIONES.csv)
+- [Pruebas del dashboard](23_PRUEBAS_DASHBOARD.md)
+- [Guía de demostración](24_GUIA_DEMOSTRACION_SISTEMA.md)

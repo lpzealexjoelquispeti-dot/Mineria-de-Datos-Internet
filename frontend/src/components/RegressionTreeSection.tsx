@@ -3,10 +3,10 @@ import {
   Scatter, ScatterChart, Tooltip, XAxis, YAxis,
 } from "recharts";
 
-import { useRegressionTree } from "../hooks/useRegressionTree";
-import type { RegressionMetrics } from "../types/api";
+import type { RegressionMetrics, RegressionTreeResponse } from "../types/api";
 import { formatNumber, formatPercent } from "../utils/format";
-import { LoadingState } from "./States";
+import { ChartTools } from "./AnalysisUI";
+import { exportCsv } from "../utils/export";
 
 const METRICS: Array<{ key: keyof RegressionMetrics; label: string; unit: string }> = [
   { key: "mae", label: "MAE", unit: "pp" },
@@ -23,28 +23,21 @@ const LABELS: Record<string, string> = {
 };
 const decimal = (value: number) => value.toLocaleString("es-BO", { maximumFractionDigits: 3 });
 
-export function RegressionTreeSection() {
-  const { model, loading, error, reload } = useRegressionTree();
+export function RegressionTreeSection({ model }: { model: RegressionTreeResponse }) {
   return (
     <section className="model-section regression-section" aria-labelledby="regression-title">
       <div className="model-hero model-hero--regression">
         <div>
-          <p className="section-number">09 · PREDICCIÓN TERRITORIAL · H3_3</p>
           <h2 id="regression-title">Árbol de Decisión — Regresión</h2>
           <p>Una observación = municipio. Predicción del porcentaje municipal de viviendas con acceso a Internet.</p>
         </div>
-        {model && <div className="model-hero__facts">
+        <div className="model-hero__facts">
           <span>Unidad de análisis</span>
           <strong>{formatNumber(model.registros.municipios)} municipios</strong>
           <small>Train / test: {model.particion.train} / {model.particion.test}</small>
-        </div>}
+        </div>
       </div>
-      {loading && <LoadingState />}
-      {error && <div className="state-card state-card--error" role="alert">
-        <div><strong>H3_3 no está disponible</strong><p>{error} No se pudieron consultar los resultados de regresión territorial.</p></div>
-        <button type="button" onClick={reload}>Reintentar</button>
-      </div>}
-      {model && !loading && !error && <>
+      <>
         <div className="model-metrics regression-metrics" aria-label="Métricas de regresión en test">
           {METRICS.map(({ key, label, unit }) => <article key={key}>
             <span>{label}</span><strong>{decimal(model.metricas.test[key])}</strong><small>Test {unit && `· ${unit}`}</small>
@@ -62,6 +55,8 @@ export function RegressionTreeSection() {
         <div className="dashboard-grid model-grid">
           <article className="model-card">
             <div className="model-card__heading"><div><p className="section-number">REAL VS. PREDICHO · TEST</p><h3>Porcentaje de acceso municipal</h3></div></div>
+            <ChartTools title="Valor real frente a valor predicho" source="INE · results/modelado/predicciones_arbol_regresion_test.csv" filename="h33-real-predicho"
+              legend={["Puntos: municipios de prueba. Línea discontinua: predicción ideal y = x."]}>
             <div className="regression-scatter" aria-label="Porcentaje real en X y predicho en Y; línea ideal y igual a x">
               <ResponsiveContainer width="100%" height="100%">
                 <ScatterChart margin={{ top: 20, right: 25, bottom: 30, left: 10 }}>
@@ -77,10 +72,12 @@ export function RegressionTreeSection() {
                 </ScatterChart>
               </ResponsiveContainer>
             </div>
+            </ChartTools>
             <p className="model-disclaimer">La línea discontinua representa y = x. Cada punto corresponde a un municipio de test.</p>
           </article>
           <article className="model-card">
             <div className="model-card__heading"><div><p className="section-number">IMPORTANCIA DE VARIABLES</p><h3>Contribución a la predicción</h3></div></div>
+            <ChartTools title="Importancia de predictores municipales" source="INE · results/modelado/importancia_variables_arbol_regresion.csv" filename="h33-importancia">
             <div className="importance-chart">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={model.importancia_variables.map((item) => ({ ...item, nombre: LABELS[item.variable] ?? item.variable }))} layout="vertical" margin={{ top: 10, right: 20, bottom: 10, left: 8 }}>
@@ -92,6 +89,7 @@ export function RegressionTreeSection() {
                 </BarChart>
               </ResponsiveContainer>
             </div>
+            </ChartTools>
             <p className="model-disclaimer">La importancia refleja el uso de cada predictor en este árbol y no implica causalidad.</p>
           </article>
         </div>
@@ -124,6 +122,9 @@ export function RegressionTreeSection() {
         </div>
         <article className="model-card model-card--comparison">
           <div className="model-card__heading"><div><p className="section-number">ERRORES MUNICIPALES · TEST</p><h3>Real, predicho y residuo</h3></div><span>{model.particion.test} municipios</span></div>
+          <button type="button" className="button button--subtle" onClick={() => exportCsv("h33-predicciones",
+            ["Municipio", "Código", "Real (%)", "Predicho (%)", "Residuo (pp)", "Error absoluto (pp)"],
+            model.real_vs_predicho.map((row) => [row.municipio, row.municipio_codigo, row.valor_real, row.valor_predicho, row.error, row.error_absoluto]))}>Exportar CSV de predicciones</button>
           <div className="regression-table-wrap"><table className="regression-table">
             <caption>Municipios ordenados por error absoluto. Residuo = real − predicho.</caption>
             <thead><tr><th scope="col">Municipio</th><th scope="col">Real (%)</th><th scope="col">Predicho (%)</th><th scope="col">Residuo (pp)</th><th scope="col">Error absoluto (pp)</th></tr></thead>
@@ -136,7 +137,7 @@ export function RegressionTreeSection() {
           <ul className="regression-limitations">{model.limitaciones.map((item) => <li key={item}>{item}</li>)}</ul>
           <p className="model-disclaimer">{model.particion.nota}</p>
         </article>
-      </>}
+      </>
     </section>
   );
 }

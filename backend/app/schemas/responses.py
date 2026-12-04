@@ -49,6 +49,7 @@ class TerritorioConectividad(BaseModel):
     algun_internet: Indicador
     sin_internet: Indicador
     sin_especificar: Indicador
+    provincia_codigo: str | None = None
 
 
 class TerritoriosResponse(BaseModel):
@@ -136,6 +137,7 @@ class HallazgosResponse(BaseModel):
 
 
 class RegresionLogisticaResponse(BaseModel):
+    generado_en: str
     objetivo: str
     target: dict[str, Any]
     variables_utilizadas: list[dict[str, str]]
@@ -153,6 +155,7 @@ class RegresionLogisticaResponse(BaseModel):
 
 
 class ArbolClasificacionResponse(BaseModel):
+    generado_en: str
     objetivo: str
     target: dict[str, Any]
     variables_utilizadas: list[dict[str, Any]]

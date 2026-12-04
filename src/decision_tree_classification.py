@@ -383,6 +383,31 @@ def guardar_visualizacion_arbol(pipeline: Pipeline, path: Path) -> None:
     figure.tight_layout()
     figure.savefig(path, dpi=180, bbox_inches="tight")
     plt.close(figure)
+    exportar_niveles_arbol(pipeline, path.with_suffix(".json"))
+
+
+def exportar_niveles_arbol(pipeline: Pipeline, path: Path) -> None:
+    """Serializa la vista de niveles 0–3 desde un árbol ajustado."""
+    model = pipeline.named_steps["modelo"]
+    tree = model.tree_
+    features = pipeline.named_steps["preprocesador"].get_feature_names_out()
+
+    def node(index: int, depth: int) -> dict[str, Any]:
+        left, right = int(tree.children_left[index]), int(tree.children_right[index])
+        split = left >= 0
+        return {
+            "id": index,
+            "nivel": depth,
+            "variable": str(features[tree.feature[index]]) if split else None,
+            "umbral": float(tree.threshold[index]) if split else None,
+            "casos_train": int(tree.n_node_samples[index]),
+            "clase_mayoritaria": int(model.classes_[tree.value[index, 0].argmax()]),
+            "truncado": split and depth == 3,
+            "hijos": [node(left, depth + 1), node(right, depth + 1)] if split and depth < 3 else [],
+        }
+
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(node(0, 0), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def _plain_params(params: dict[str, Any]) -> dict[str, int]:

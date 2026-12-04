@@ -11,6 +11,7 @@ import {
 
 import type { LogisticMetrics, LogisticRegressionResponse } from "../types/api";
 import { formatNumber } from "../utils/format";
+import { ChartTools, DataTable } from "./AnalysisUI";
 
 
 const METRICS: Array<{ key: keyof LogisticMetrics; label: string }> = [
@@ -35,7 +36,6 @@ export function LogisticRegressionSection({ model }: { model: LogisticRegression
     <section className="model-section" aria-labelledby="logistic-title">
       <div className="model-hero">
         <div>
-          <p className="section-number">07 · MODELO PREDICTIVO</p>
           <h2 id="logistic-title">Regresión Logística</h2>
           <p>{model.objetivo}</p>
         </div>
@@ -96,10 +96,12 @@ export function LogisticRegressionSection({ model }: { model: LogisticRegression
           <div className="model-card__heading">
             <div>
               <p className="section-number">CURVA ROC</p>
-              <h3>Capacidad de discriminación</h3>
+              <h3>El modelo distingue entre viviendas con y sin acceso</h3>
             </div>
             <span>AUC {model.roc.auc_test.toFixed(3)}</span>
           </div>
+          <ChartTools title="Curva ROC de regresión logística" source="INE · results/modelado/metricas_regresion_logistica.json" filename="regresion-logistica-roc"
+            legend={["X: tasa de falsos positivos · Y: tasa de verdaderos positivos", "Línea discontinua: referencia al azar"]}>
           <div className="model-roc">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={model.roc.puntos} margin={{ top: 12, right: 18, bottom: 8, left: 0 }}>
@@ -112,6 +114,7 @@ export function LogisticRegressionSection({ model }: { model: LogisticRegression
               </LineChart>
             </ResponsiveContainer>
           </div>
+          </ChartTools>
         </article>
       </div>
 
@@ -162,20 +165,11 @@ export function LogisticRegressionSection({ model }: { model: LogisticRegression
           </div>
           <span>{model.statsmodels.variables_significativas_0_05.length} términos con p &lt; 0,05</span>
         </div>
-        <div className="association-table">
-          <div className="association-row association-row--head"><span>Variable transformada</span><span>Coeficiente</span><span>Odds Ratio</span><span>Asociación</span></div>
-          {coefficients.map((item) => (
-            <div className="association-row" key={item.feature}>
-              <span>{item.descripcion}</span>
-              <strong>{item.coeficiente.toFixed(3)}</strong>
-              <strong>{item.odds_ratio.toFixed(3)}</strong>
-              <span className={item.coeficiente >= 0 ? "association-positive" : "association-negative"}>
-                {item.coeficiente >= 0 ? "Positiva" : "Negativa"}
-              </span>
-            </div>
-          ))}
-        </div>
-        <p className="model-disclaimer">Los coeficientes expresan asociaciones condicionadas por las demás variables del modelo. No demuestran causalidad.</p>
+        <DataTable title="Coeficientes principales" filename="regresion-logistica-coeficientes"
+          headers={["Variable transformada", "Coeficiente", "Odds ratio", "Asociación"]}
+          rows={coefficients.map((item) => [item.descripcion, item.coeficiente, item.odds_ratio, item.coeficiente >= 0 ? "Positiva" : "Negativa"])}
+          formatted={(row, column) => column === 1 || column === 2 ? Number(row[column]).toLocaleString("es-BO", { maximumFractionDigits: 3 }) : row[column]} />
+        <p className="model-disclaimer">Un odds ratio superior a 1 indica mayores odds de acceso al mantener fijas las otras variables y respecto a la unidad o categoría de referencia. Es una asociación, no un efecto causal.</p>
       </article>
     </section>
   );

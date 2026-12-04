@@ -4,7 +4,7 @@
 
 Aplicación web de solo lectura para visualizar y explorar el análisis del acceso a Internet fijo y móvil en el departamento de La Paz a partir del **Censo de Población y Vivienda 2024**.
 
-El proyecto conserva el notebook y los resultados del EDA, añade pipelines reproducibles de regresión logística, árbol de clasificación y árbol de regresión municipal, expone los artefactos procesados mediante FastAPI y los presenta en un dashboard React. No incluye usuarios, autenticación, administración, pagos ni base de datos transaccional.
+El proyecto reúne el EDA, la regresión logística, el árbol de clasificación, el árbol de regresión municipal y la segmentación K-Means. FastAPI expone los artefactos procesados y React los organiza en trece módulos para recorrer el análisis y su evaluación.
 
 La unidad de análisis del EDA y H3_1/H3_2 es el registro de vivienda. H3_3 y H4_1 usan una fila por municipio. El universo TIC comprende viviendas particulares (tipos 1–6) con personas presentes (ocupación 0/1). Los registros fuera de ese universo no se consideran viviendas sin Internet.
 
@@ -58,6 +58,45 @@ Los microdatos están excluidos de Git y nunca son modificados por el pipeline. 
 ## Instalación y reproducción desde un clon
 
 Usa Python 3.12, Node.js con npm y Git. El análisis fija las versiones de Pandas, NumPy, SciPy, scikit-learn, statsmodels y joblib verificadas en Windows y Ubuntu WSL2. El backend usa el par FastAPI 0.165.1 / OpenTelemetry API 1.45.0 por compatibilidad de la firma de `get_logger`.
+
+### Abrir el dashboard con resultados publicados
+
+La exposición usa los agregados versionados en `results/`. Los microdatos y el entrenamiento se requieren para regenerar las salidas del análisis.
+
+**Windows PowerShell**, en dos terminales desde la raíz.
+
+```powershell
+py -3.12 -m venv .venv
+& '.\.venv\Scripts\python.exe' -m pip install -r backend/requirements.txt
+& '.\.venv\Scripts\python.exe' -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+```powershell
+Set-Location frontend
+npm.cmd ci
+npm.cmd run build
+npm.cmd run preview -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+**Linux o Ubuntu WSL2**, en dos terminales desde la raíz.
+
+```bash
+python3.12 -m venv .venv-linux
+. .venv-linux/bin/activate
+python -m pip install -r backend/requirements.txt
+python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000
+```
+
+```bash
+cd frontend
+npm ci
+npm run build
+npm run preview -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Abre el [dashboard local](http://127.0.0.1:5173/) y la [API interactiva](http://127.0.0.1:8000/docs). Usa **Presentación** para ocultar la barra lateral y saltar entre módulos, y **Pantalla completa** para proyectar. En desarrollo, `npm run dev` ofrece recarga automática en el mismo puerto. Si usas otro puerto web, ajusta `CORS_ORIGINS` al origen exacto. Si la API cambia de host o puerto, configura `VITE_API_URL` antes de compilar.
+
+Las rutas nuevas son `/api/preparacion`, `/api/trazabilidad`, `/api/mineria/kmeans`, `/api/mineria/arbol-clasificacion/niveles` y `/api/graficos/{grafico}`. La guía incluye filtros, exportaciones, unidades de análisis y cómo mostrar cada resultado durante la defensa. [Documentación del dashboard](docs/20_DASHBOARD_FINAL.md) · [Guía de demostración](docs/24_GUIA_DEMOSTRACION_SISTEMA.md)
 
 **Windows PowerShell**, desde la raíz. `py -3.12` puede sustituirse por la ruta al Python 3.12 instalado.
 
