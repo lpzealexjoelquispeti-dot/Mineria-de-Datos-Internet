@@ -297,6 +297,18 @@ export interface ProvincialValidationResponse {
   provincias: ProvincialError[];
 }
 
+export interface ProvincialDetailResponse {
+  provincia: ProvincialError;
+  predicciones: Array<{
+    municipio_codigo: string;
+    municipio: string;
+    observado_pp: number;
+    pred_arbol_pp: number;
+    pred_base_pp: number;
+    residuo_arbol_pp: number;
+  }>;
+}
+
 export interface MunicipalPrediction {
   municipio_codigo: string;
   municipio: string;

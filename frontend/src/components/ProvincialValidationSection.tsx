@@ -3,6 +3,7 @@ import {
 } from "recharts";
 
 import { useProvincialValidation } from "../hooks/useProvincialValidation";
+import { ProvincialDetail } from "./ProvincialDetail";
 import { LoadingState } from "./States";
 
 const formatError = new Intl.NumberFormat("es-BO", {
@@ -53,6 +54,7 @@ export function ProvincialValidationSection() {
           </div>
           <p className="model-disclaimer">El MAE es el error absoluto medio. Se mide en puntos porcentuales de acceso a Internet.</p>
         </article>
+        {data && data.provincias.length > 0 && <ProvincialDetail provinces={data.provincias} />}
       </>}
     </section>
   );
