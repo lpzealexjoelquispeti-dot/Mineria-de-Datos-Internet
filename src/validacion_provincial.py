@@ -38,11 +38,23 @@ def cargar_municipios(outputs):
         usecols=[CODIGO, PROVINCIA, "provincia"],
         dtype={CODIGO: "string", PROVINCIA: "string"},
     )
+    eda = pd.read_csv(
+        outputs / "tablas/municipios.csv",
+        usecols=[CODIGO, "pct_algun"],
+        dtype={CODIGO: "string"},
+    )
     datos = datos.merge(catalogo, on=CODIGO, how="left", validate="one_to_one")
     if datos.empty or datos[[CODIGO, PROVINCIA, "provincia"]].isna().any().any():
         raise ValueError("Cada municipio evaluado requiere un código y una provincia oficial.")
     if not np.isfinite(datos[TARGET]).all() or not datos[TARGET].between(0, 100).all():
         raise ValueError("La tasa observada debe estar entre 0 y 100.")
+    control = datos[[CODIGO, TARGET]].merge(
+        eda, on=CODIGO, how="outer", indicator=True, validate="one_to_one"
+    )
+    if not control["_merge"].eq("both").all():
+        raise ValueError("La validación y el EDA deben contener el mismo conjunto de municipios.")
+    if not np.allclose(control[TARGET], control["pct_algun"], atol=1e-8, rtol=0):
+        raise ValueError("Hay tasas observadas que difieren del EDA municipal.")
     return datos.sort_values(CODIGO).reset_index(drop=True)
 
 

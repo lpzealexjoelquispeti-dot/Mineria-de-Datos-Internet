@@ -2,7 +2,29 @@ import pandas as pd
 import pytest
 
 from src.decision_tree_regression import DATASET_FEATURES, TARGET
-from src.validacion_provincial import PROVINCIA, evaluar_por_provincia, resumir
+from src.validacion_provincial import PROVINCIA, cargar_municipios, evaluar_por_provincia, resumir
+
+
+def test_carga_rechaza_cambios_de_universo_o_tasa(tmp_path):
+    (tmp_path / "modelado").mkdir()
+    (tmp_path / "tablas").mkdir()
+    (tmp_path / "modelado/dataset_regresion_municipal.csv").write_text(
+        f"municipio_codigo,municipio,{TARGET}\n001,A,40\n", encoding="utf-8"
+    )
+    (tmp_path / "tablas/correspondencia_geografica.csv").write_text(
+        "municipio_codigo,provincia_codigo,provincia\n001,01,P\n", encoding="utf-8"
+    )
+    ruta = tmp_path / "tablas/municipios.csv"
+    ruta.write_text("municipio_codigo,pct_algun\n001,40\n", encoding="utf-8")
+    datos = cargar_municipios(tmp_path)
+    assert datos["municipio_codigo"].tolist() == ["001"]
+    assert datos[PROVINCIA].tolist() == ["01"]
+    ruta.write_text("municipio_codigo,pct_algun\n001,39\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="tasas observadas"):
+        cargar_municipios(tmp_path)
+    ruta.write_text("municipio_codigo,pct_algun\n002,40\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="conjunto de municipios"):
+        cargar_municipios(tmp_path)
 
 
 def test_reserva_la_provincia_completa_para_ambos_modelos():
