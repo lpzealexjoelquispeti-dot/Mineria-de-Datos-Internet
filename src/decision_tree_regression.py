@@ -44,11 +44,16 @@ FEATURE_SET_PCT_HABITACIONES = [
     "pct_urbano", "pct_con_energia", "pct_computadora", "pct_celular",
     "pct_3_o_mas_habitaciones", "promedio_personas",
 ]
-FEATURE_SETS = {"A": FEATURE_SET_PROMEDIO_HABITACIONES, "B": FEATURE_SET_PCT_HABITACIONES}
-# Compatibilidad: X preparado representa A; el entrenamiento compara A/B y publica
+FEATURE_SET_CRIS = [
+    "pct_urbano", "pct_red_publica_universo", "pct_computadora_universo",
+    "pct_celular_universo", "pct_3_o_mas_habitaciones_universo", "promedio_personas",
+]
+FEATURE_SETS = {"A": FEATURE_SET_PROMEDIO_HABITACIONES, "B": FEATURE_SET_PCT_HABITACIONES,
+                "C": FEATURE_SET_CRIS}
+# X preparado representa A; el entrenamiento compara las alternativas y publica
 # las features finales en seleccion_features y en pipeline.feature_names_in_.
 MODEL_FEATURES = FEATURE_SET_PROMEDIO_HABITACIONES
-DATASET_FEATURES = list(dict.fromkeys([*MODEL_FEATURES, *FEATURE_SET_PCT_HABITACIONES]))
+DATASET_FEATURES = list(dict.fromkeys(feature for features in FEATURE_SETS.values() for feature in features))
 SELECTED_FEATURE_SET = "seleccion_dinamica_por_cv_train"
 CV_TIE_ATOL = 1e-8  # pp²
 CV_TIE_RTOL = 1e-6  # diferencia relativa al menor MSE CV
@@ -67,6 +72,10 @@ FEATURE_DESCRIPTIONS = {
     "promedio_habitaciones": "Media del código de habitaciones válido (8 = ocho o más)",
     "pct_3_o_mas_habitaciones": "Porcentaje con tres o más habitaciones entre códigos válidos 1–8 (8 = ocho o más)",
     "promedio_personas": "Media de personas por vivienda con valor válido",
+    "pct_red_publica_universo": "Porcentaje con electricidad de red pública sobre el universo TIC",
+    "pct_computadora_universo": "Porcentaje con computadora sobre el universo TIC",
+    "pct_celular_universo": "Porcentaje con teléfono celular sobre el universo TIC",
+    "pct_3_o_mas_habitaciones_universo": "Porcentaje con tres o más habitaciones sobre el universo TIC",
 }
 REFERENCE_URL = (
     "https://github.com/ealaurel/MINERIA_DATOS_2026_2/blob/main/"
@@ -171,6 +180,12 @@ def construir_dataset_municipal(
     # los registros con desconocidos recodificados a False/0.
     rows["pct_3_o_mas_habitaciones"] = rooms.ge(3).astype(float).where(valid_rooms) * 100
     rows["promedio_personas"] = cleaned["tot_pers"]
+    # Definiciones de rama-cris: la fracción de afirmativas usa todo el universo.
+    # Un desconocido no aporta al numerador y no se etiqueta como respuesta No.
+    red_publica = _code(dictionary, "v09_energia", "Servicio público de energía eléctrica")
+    rows["pct_red_publica_universo"] = universe["v09_energia"].eq(red_publica).fillna(False).astype(float) * 100
+    for feature in ("pct_computadora", "pct_celular", "pct_3_o_mas_habitaciones"):
+        rows[f"{feature}_universo"] = rows[feature].fillna(0)
     grouped = rows.groupby("municipio_codigo", sort=True)
     features = grouped[DATASET_FEATURES].mean()
     targets = summarize_groups(universe, ["municipio_codigo", "municipio"]).reset_index()
@@ -193,8 +208,9 @@ def construir_dataset_municipal(
         "energia_codigo_ausencia": no_energy,
         "denominadores": (
             "Target: todas las viviendas del universo TIC, incluido Internet sin especificar. "
-            "Porcentajes predictores: respuestas determinadas de cada variable; "
-            "9/vacíos no se recodifican como No. Medias: valores válidos según H3_1/H3_2. "
+            "Porcentajes A/B: respuestas determinadas de cada variable. "
+            "Porcentajes C: afirmativas sobre todo el universo, red pública para electricidad. "
+            "Medias: valores válidos según H3_1/H3_2. "
             "Habitaciones 3+: códigos 3–8 / códigos válidos 1–8 × 100, dentro del universo TIC; 8 es ocho o más. "
             "No se imputa antes de agregar ni antes de separar train/test."
         ),
@@ -206,9 +222,10 @@ def construir_dataset_municipal(
     return MunicipalDataset(dataset, X, y, audit)
 
 
-def preparar_dataset_modelo(project_root: Path, prefer_cache: bool = True) -> MunicipalDataset:
-    sources = verificar_fuentes_censo(project_root, guardar=False)
-    source_dir = project_root / "Base de datos CSV"
+def preparar_dataset_modelo(project_root: Path, prefer_cache: bool = True,
+                            source_dir: Path | None = None) -> MunicipalDataset:
+    sources = verificar_fuentes_censo(project_root, guardar=False, source_dir=source_dir)
+    source_dir = source_dir if source_dir is not None else project_root / "Base de datos CSV"
     dictionary = read_dictionary(source_dir / "Diccionario de variables CPV 2024.xlsx")
     cached = project_root / "outputs/datos/vivienda_lapaz_seleccion.csv.gz"
     use_cache = prefer_cache and cached.is_file()
@@ -256,26 +273,28 @@ def buscar_hiperparametros(X_train: pd.DataFrame, y_train: pd.Series,
 def seleccionar_variante(comparison: list[dict[str, Any]]) -> dict[str, Any]:
     """Selección solo por MSE CV train. No recibe test ni métricas externas.
 
-    Equivalencia predefinida: |A-B| <= 1e-8 + 1e-6 * min(MSE_A, MSE_B).
-    En ese caso B evita interpretar el código abierto 8 como exactamente ocho.
+    Entre candidatos prácticamente equivalentes se prefiere B, C, A.
+    B y C respetan la categoría abierta 8; B conserva denominadores válidos.
     """
     scores = {row["variante"]: float(row["best_mse_cv"]) for row in comparison}
-    if set(scores) != {"A", "B"} or not all(np.isfinite(v) and v >= 0 for v in scores.values()):
-        raise ValueError("Se requieren MSE CV finitos de ambas variantes A/B")
+    if (set(scores) != set(FEATURE_SETS) or len(comparison) != len(scores)
+            or not all(np.isfinite(v) and v >= 0 for v in scores.values())):
+        raise ValueError("Se requieren MSE CV finitos de las tres variantes A/B/C")
     difference = scores["B"] - scores["A"]
     tolerance = CV_TIE_ATOL + CV_TIE_RTOL * min(scores.values())
-    tie = abs(difference) <= tolerance
-    selected = "B" if tie else min(scores, key=scores.get)
+    equivalent = [name for name in ("B", "C", "A") if scores[name] - min(scores.values()) <= tolerance]
+    selected = equivalent[0]
+    tie = len(equivalent) > 1
     return {"variante": selected, "variables": FEATURE_SETS[selected],
             "criterio": SELECTED_FEATURE_SET, "diferencia_mse_b_menos_a": difference,
             "empate_equivalente": tie, "tolerancia_absoluta_pp2": CV_TIE_ATOL,
             "tolerancia_relativa": CV_TIE_RTOL, "tolerancia_aplicada_pp2": tolerance,
-            "motivo": "MSE CV prácticamente equivalente; B interpreta la categoría ocho o más sin promediarla."
+            "motivo": "MSE CV prácticamente equivalente; se aplica la preferencia B, C, A."
             if tie else f"Variante {selected} tiene menor MSE medio de validación cruzada sobre train."}
 
 
 def comparar_variantes(train_dataset: pd.DataFrame, y_train: pd.Series) -> tuple:
-    """Una partición train, un objeto KFold y el mismo grid para ambas variantes."""
+    """Una partición train, un objeto KFold y el mismo grid para todas las variantes."""
     cv = crear_cv()
     searches, comparison = {}, []
     for variant, features in FEATURE_SETS.items():
@@ -385,8 +404,9 @@ def resultado_serializable(results: dict[str, Any]) -> dict[str, Any]:
 
 
 def ejecutar_entrenamiento(project_root: Path, prefer_cache: bool = True,
-                           save_outputs: bool = True, informar: bool = False) -> dict[str, Any]:
-    prepared = preparar_dataset_modelo(project_root, prefer_cache)
+                           save_outputs: bool = True, informar: bool = False,
+                           source_dir: Path | None = None) -> dict[str, Any]:
+    prepared = preparar_dataset_modelo(project_root, prefer_cache, source_dir)
     X_train, X_test, y_train, y_test = dividir_train_test(prepared.X, prepared.y)
     if len(y_test) < 2:
         raise ValueError("Se requieren al menos dos municipios test para evaluar R²")
@@ -512,9 +532,9 @@ def ejecutar_entrenamiento(project_root: Path, prefer_cache: bool = True,
             f"Solo {len(prepared.dataset)} municipios, frente a modelos individuales con muchas más viviendas; test contiene {len(X_test)} municipios.",
             "Una única partición y cinco folds producen una evaluación sensible a los territorios disponibles; la desviación CV no es un intervalo de confianza.",
             "Cada municipio pesa una vez, sin ponderar por número de viviendas; posibles dependencias espaciales no se modelan.",
-            "La comparación A/B comparte folds; su mejor MSE CV puede ser optimista tras selección y no sustituye la evaluación reservada en test.",
+            "La comparación A/B/C comparte folds; el mejor MSE CV puede ser optimista tras selección y no sustituye la evaluación reservada en test.",
             "A promedia códigos de habitaciones (8 = ocho o más); B evita esa aproximación, pero pierde detalle al agrupar en menos de tres/tres o más.",
-            "Los porcentajes de equipamiento se calculan entre respuestas determinadas; se conservan conteos válidos para auditar no respuesta.",
+            "A/B calculan equipamiento entre respuestas determinadas; C usa todo el universo y mide solo red pública.",
             "Acceso declarado en el censo 2024; no mide calidad del servicio ni identifica causalidad o efectos individuales (riesgo de falacia ecológica).",
             "No se garantiza generalización a otros departamentos, años, países ni condiciones futuras.",
         ], "artefactos": artifacts,

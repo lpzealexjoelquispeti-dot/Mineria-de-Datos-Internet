@@ -1,4 +1,5 @@
 .venv/
+.venv-linux/
 __pycache__/
 .ipynb_checkpoints/
 *.pyc
@@ -21,3 +22,4 @@ frontend/.env
 
 # Copia filtrada local, regenerada por el notebook.
 /outputs/datos/
+/ejecuciones/

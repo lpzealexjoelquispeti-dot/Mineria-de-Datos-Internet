@@ -464,6 +464,16 @@ def _json_value(value: Any) -> Any:
     raise TypeError(f"Tipo no serializable: {type(value)!r}")
 
 
+def registros_importancia(table: pd.DataFrame) -> list[dict[str, Any]]:
+    """Normaliza los rótulos categóricos que no aplican a variables numéricas."""
+    result = table.to_dict(orient="records")
+    for row in result:
+        for key in ("categoria_codigo", "categoria"):
+            if pd.isna(row[key]):
+                row[key] = None
+    return result
+
+
 def resultado_serializable(results: dict[str, Any]) -> dict[str, Any]:
     return {key: value for key, value in results.items() if key != "_runtime"}
 
@@ -472,10 +482,11 @@ def ejecutar_entrenamiento(
     project_root: Path,
     prefer_cache: bool = True,
     save_outputs: bool = True,
+    source_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Ejecuta H3_2 de extremo a extremo y guarda artefactos reproducibles."""
 
-    prepared = preparar_dataset_modelo(project_root, prefer_cache=prefer_cache)
+    prepared = preparar_dataset_modelo(project_root, prefer_cache, source_dir)
     X_train, X_test, y_train, y_test, index_train, index_test = dividir_train_test(
         prepared.X, prepared.y, prepared.indices
     )
@@ -601,7 +612,7 @@ def ejecutar_entrenamiento(
             "matriz_confusion_test": test_roc["matriz_confusion"],
         },
         "importancia_variables": {
-            "transformadas": transformed_importance.to_dict(orient="records"),
+            "transformadas": registros_importancia(transformed_importance),
             "agregadas": aggregated_importance.to_dict(orient="records"),
             "suma_agregada": float(aggregated_importance["importancia"].sum()),
         },
@@ -670,7 +681,7 @@ def ejecutar_entrenamiento(
             pipeline, graphics_dir / "arbol_clasificacion_niveles_0_3.png"
         )
         (modeling_dir / "metricas_arbol_clasificacion.json").write_text(
-            json.dumps(results, ensure_ascii=False, indent=2, default=_json_value),
+            json.dumps(results, ensure_ascii=False, indent=2, default=_json_value, allow_nan=False),
             encoding="utf-8",
         )
 

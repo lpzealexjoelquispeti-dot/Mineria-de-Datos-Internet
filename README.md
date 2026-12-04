@@ -55,23 +55,60 @@ Coloque los originales con sus nombres exactos en `Base de datos CSV/`:
 
 Los microdatos están excluidos de Git y nunca son modificados por el pipeline. Las huellas SHA-256 de las fuentes utilizadas se guardan en `outputs/resumen_eda.json`.
 
-## Instalación
+## Instalación y reproducción desde un clon
 
-Desde la raíz del proyecto:
+Usa Python 3.12, Node.js con npm y Git. El análisis fija las versiones de Pandas, NumPy, SciPy, scikit-learn, statsmodels y joblib verificadas en Windows y Ubuntu WSL2. El backend usa el par FastAPI 0.165.1 / OpenTelemetry API 1.45.0 por compatibilidad de la firma de `get_logger`.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m pip install -r backend/requirements.txt
+**Windows PowerShell**, desde la raíz. `py -3.12` puede sustituirse por la ruta al Python 3.12 instalado.
+
+```powershell
+py -3.12 -m venv .venv
+& '.\.venv\Scripts\python.exe' -m pip install -r requirements.txt -r backend/requirements.txt
+& '.\.venv\Scripts\python.exe' -m pip check
+& '.\.venv\Scripts\python.exe' scripts/descargar_datos_censo.py
+& '.\.venv\Scripts\python.exe' -m scripts.reproducir_proyecto --id entrega
+& '.\.venv\Scripts\python.exe' -m pytest -q tests
+Push-Location backend
+& '..\.venv\Scripts\python.exe' -m pytest -q
+Pop-Location
 ```
 
-Se mantienen dos archivos de dependencias deliberadamente:
+**Linux o Ubuntu WSL2**, desde la raíz.
 
-- `requirements.txt` contiene el entorno de minería y notebook.
-- `backend/requirements.txt` contiene únicamente la API y sus tests.
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt -r backend/requirements.txt
+python -m pip check
+python scripts/descargar_datos_censo.py
+python -m scripts.reproducir_proyecto --id entrega
+python -m pytest -q tests
+(cd backend && python -m pytest -q)
+```
 
-Esta separación permite ejecutar el backend sin convertir sus dependencias en parte de la lógica estadística y no rompe el entorno original del EDA.
+En WSL2 crea un entorno propio y usa una ruta distinta si ya existe el entorno de Windows, por ejemplo `.venv-linux`. Usa `npm ci` desde `frontend/` y ejecuta `npm run build` o `npm run dev`. En PowerShell puede usarse `npm.cmd` para evitar que se seleccione el shim PowerShell.
+
+### Descarga oficial e integridad
+
+El descargador de `rama-cris` (commit `8819a14`) se amplió para los seis originales. Si ya están presentes y coinciden con el manifiesto, reutiliza los archivos locales. Si faltan, reutiliza el ZIP local o descarga el ZIP oficial de Nimbus y compara los 430.272.612 bytes y el SHA-256 publicado antes de extraer. Cada salida se contrasta con `outputs/integridad_originales.json`. Los archivos alterados se reportan para revisión. [Portal oficial de descargas del INE](https://cpv2024.ine.gob.bo/index.php/principal/descargas/)
+
+Si Nimbus agota el tiempo, conserva o consigue una copia del ZIP original mediante el INE y pásala con `--zip "ruta con espacios/Base de datos CSV.zip"`. También puedes usar `--solo-verificar` para comprobar los seis archivos sin descargar. El PDF está disponible por separado en ANDA. Los tamaños y las huellas de cada archivo se documentan en [05_REPRODUCIBILIDAD.md](auditoria_entrega_final/05_REPRODUCIBILIDAD.md). [Cuestionario censal en el catálogo ANDA](https://anda.ine.gob.bo/index.php/catalog/132/download/1404)
+
+### Flujo integral y etapas
+
+```text
+python -m scripts.reproducir_proyecto --id entrega
+python -m scripts.reproducir_proyecto --id entrega --etapas h33 kmeans
+python -m scripts.reproducir_proyecto --id otra-ejecucion --etapas eda --jobs 2
+```
+
+El flujo verifica los originales, genera el EDA, entrena los modelos, segmenta y reconcilia las métricas de prueba desde las predicciones. El identificador fija una carpeta local bajo `ejecuciones/` con `ejecucion.json` (tareas, tiempos, errores, versiones y huellas) y sus propios `outputs/`. Retomar el mismo identificador reutiliza etapas completas si coinciden el código, las versiones y los hashes de las salidas. Un intento fallido se conserva para diagnóstico. Usa otro identificador al modificar código o recuperar una ejecución fallida. La matriz y las diferencias con los artefactos publicados al ejecutar quedan bajo `outputs/evaluacion/` de esa ejecución. Los originales y las ejecuciones quedan excluidos de Git.
+
+La entrega incluye una matriz con 48 hallazgos contrastados, sus valores, procedencia, notebook o script, gráfico y limitaciones. [Matriz en Markdown](auditoria_entrega_final/10_MATRIZ_TRAZABILIDAD.md) · [Matriz en CSV](auditoria_entrega_final/10_MATRIZ_TRAZABILIDAD.csv)
+
+Desde la raíz, ejecuta el dashboard con el conjunto publicado mediante `python -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000` y, en otra terminal, `npm run dev` desde `frontend/`. Para servir una ejecución recién generada configura `CENSO_OUTPUTS_DIR` con su carpeta `outputs/` antes de iniciar Uvicorn. PowerShell acepta `$env:CENSO_OUTPUTS_DIR = (Resolve-Path 'ejecuciones/entrega/outputs').Path` y Bash acepta `export CENSO_OUTPUTS_DIR="$PWD/ejecuciones/entrega/outputs"`.
+
+Para ejecutar los notebooks con resultados guardados bajo una ruta separada, ejecuta `jupyter nbconvert --to notebook --execute --output-dir ejecuciones/notebooks notebooks/H4_1_KMeans_Internet_LaPaz.ipynb`, o sustituye el nombre por el de H3.3. H3.3 genera sus artefactos en un directorio temporal. K-Means escribe en una carpeta nueva de `ejecuciones/`. Los notebooks históricos EDA, H3.1 y H3.2 pueden escribir bajo `outputs/`; ejecútalos en una copia con los originales verificados o usa el flujo integral para preservar las salidas de referencia.
 
 ## Procesamiento de datos
 
@@ -187,7 +224,7 @@ H3_3 predice el **porcentaje de viviendas con acceso a Internet de cada municipi
 
 El target conserva exactamente `pct_algun` del EDA: `v19e_f = 1 / universo TIC municipal × 100`, incluyendo respuestas sin especificar en el denominador. Se reutilizan la lectura y el diccionario de `src.pipeline`, la agregación de `src.mining` y la limpieza de H3_1/H3_2. El flujo se detiene si los códigos, nombres, denominadores o porcentajes discrepan de `outputs/tablas/municipios.csv` (tolerancia absoluta de 1e-8 puntos porcentuales). Los municipios se ordenan por código y no se duplican ni se generan observaciones sintéticas.
 
-Predictores comunes y dos alternativas de habitaciones (seis variables por variante):
+Predictores de A/B (seis variables por variante). C conserva urbanidad y personas, usa red eléctrica pública y divide las afirmativas de computadora, celular y tres o más habitaciones por el universo TIC completo.
 
 | Variable | Construcción municipal |
 |---|---|
@@ -199,7 +236,7 @@ Predictores comunes y dos alternativas de habitaciones (seis variables por varia
 | `pct_3_o_mas_habitaciones` (B) | Códigos 3–8 / respuestas válidas 1–8 × 100 dentro del universo TIC; los inválidos quedan ausentes |
 | `promedio_personas` | Media de valores válidos 0–9999 |
 
-Los predictores se agregan sobre el mismo universo TIC, sin filtrar por acceso a Internet. Computadora y celular conservan la limpieza existente: 9 y vacíos son ausentes; no se convierten en No. Sus tasas utilizan respuestas determinadas por variable. Las medias excluyen valores inválidos. Se guardan conteos válidos por municipio y faltantes municipales en el JSON para auditar los denominadores. No se imputan microdatos antes de agregar.
+Los predictores se agregan sobre el mismo universo TIC, sin filtrar por acceso a Internet. Computadora y celular conservan la limpieza existente: 9 y vacíos son ausentes; no se convierten en No. En A/B las tasas de equipamiento utilizan respuestas determinadas por variable. En C, la tasa se define como afirmativas sobre el universo TIC. Las medias excluyen valores inválidos. Se guardan conteos válidos por municipio y faltantes municipales en el JSON para auditar los denominadores. No se imputan microdatos antes de agregar.
 
 **Prevención de leakage:** una lista cerrada selecciona solo los seis predictores. Se excluyen Internet fijo/móvil/combinado, sus agregados, el target y los identificadores `municipio_codigo`/`municipio`. La imputación municipal por mediana está dentro del pipeline y se aprende exclusivamente de train o del subconjunto train de cada fold. No se aplica escalado.
 
@@ -211,11 +248,11 @@ python scripts/entrenar_arbol_regresion.py --forzar-fuente
 
 La partición reproducible usa `random_state=777` y `test_size=0.20`, **sin stratify**: se mantiene la convención del proyecto frente a 22 y 70/30 del [notebook oficial del docente](https://github.com/ealaurel/MINERIA_DATOS_2026_2/blob/main/h3_3_Arboles_de_decisi%C3%B3n_regresion.ipynb). Se guardan explícitamente los municipios train/test. Antes de ajustar se informan cantidad de municipios, partición, duplicados, NaN y estadísticos del target.
 
-`GridSearchCV` explora el producto cartesiano completo: profundidades 1–19, `min_samples_split` 2–9 y `min_samples_leaf` 1–4: **608 configuraciones, 3.040 ajustes CV y un reajuste por variante** (6.080 ajustes CV y dos reajustes en total). Usa un mismo `KFold(n_splits=5, shuffle=True, random_state=777)` para A/B, `scoring="neg_mean_squared_error"`, `n_jobs=-1` y solo train. Shuffle evita que los folds dependan del orden municipal y conserva reproducibilidad; no resuelve dependencia espacial.
+`GridSearchCV` explora el producto cartesiano completo: profundidades 1–19, `min_samples_split` 2–9 y `min_samples_leaf` 1–4: **608 configuraciones, 3.040 ajustes CV y un reajuste por variante** (9.120 ajustes CV y tres reajustes en total). Usa un mismo `KFold(n_splits=5, shuffle=True, random_state=777)` para A/B/C, `scoring="neg_mean_squared_error"`, `n_jobs=-1` y solo train. Shuffle evita que los folds dependan del orden municipal y conserva reproducibilidad; no resuelve dependencia espacial.
 
 Se comparan A (promedio de habitaciones) y B (porcentaje con tres o más) sobre el mismo dataset, índices train/test y folds. Se selecciona el menor MSE medio CV; si `|MSE_A - MSE_B| <= 1e-8 + 1e-6 × min(MSE_A, MSE_B)` pp², se prefiere B por interpretar correctamente la categoría abierta 8. **La selección no recibe test**. Después se evalúa una vez el árbol elegido en los 18 municipios test. Las constantes `FEATURE_SET_PROMEDIO_HABITACIONES` y `FEATURE_SET_PCT_HABITACIONES` conservan las alternativas; `SELECTED_FEATURE_SET` declara la política dinámica. `MODEL_FEATURES` mantiene A para compatibilidad al preparar X, y las features finales se leen de `seleccion_features.variables` o `pipeline.feature_names_in_`.
 
-Se conserva el `best_estimator_` elegido, los resultados completos de ambas búsquedas (columna `variante`), parámetros, MSE CV, desviación y MSE por fold. `comparacion_features_habitaciones.csv` documenta ambas variantes y la elección sin métricas test; `folds_cv_arbol_regresion.csv` corresponde al árbol elegido.
+Se conserva el `best_estimator_` elegido, los resultados completos de las tres búsquedas (columna `variante`), parámetros, MSE CV, desviación y MSE por fold. `comparacion_features_habitaciones.csv` documenta las tres variantes y la elección sin métricas test; `folds_cv_arbol_regresion.csv` corresponde al árbol elegido.
 
 Antes de preparar H3_3 se recalculan los SHA-256 y tamaños de los dos originales con `src.pipeline.sha256`. Se contrastan con `outputs/resumen_eda.json` y con el manifiesto previo cuando exista; un cambio detiene el flujo sin sobrescribir la referencia. No se descargan archivos. El manifiesto conserva rutas relativas para permitir trasladar el repositorio. Puede ejecutarse por separado:
 
@@ -254,13 +291,13 @@ python -m pytest -q tests
 
 `GET /api/mineria/arbol-regresion` lee exclusivamente el JSON previamente calculado; no carga microdatos ni entrena durante una request. Si falta, devuelve 503. El dashboard añade **Árbol de Decisión — Regresión** bajo **Predicción territorial**, con métricas, municipios, hiperparámetros, estructura, importancia, Real vs. Predicho, comparación con baseline y errores municipales. Su carga es independiente, de modo que un fallo de H3_3 no bloquea H3_1/H3_2.
 
-**Limitaciones:** hay muchas menos observaciones que en los modelos individuales. Cada municipio pesa una vez, sin ponderar viviendas, y la evaluación depende de una única partición pequeña; la desviación CV no es un intervalo de confianza. No se modela dependencia espacial. La media de habitaciones A aproxima la categoría ocho o más; B evita esa aproximación pero agrupa la cantidad en dos categorías. La selección A/B puede volver optimista el mejor MSE CV; el test reservado es la evaluación externa a esa selección. Las tasas de equipamiento dependen de respuestas determinadas. Son asociaciones territoriales de acceso declarado en 2024, sin inferencia causal ni individual (riesgo de falacia ecológica). No se garantiza generalización a otros departamentos, años, países ni condiciones futuras.
+**Limitaciones.** Cada municipio pesa una vez, sin ponderar viviendas, y la evaluación depende de una única partición pequeña. La desviación CV describe la dispersión entre folds. La selección A/B/C puede volver optimista el mejor MSE CV, por lo que se reserva la prueba para el modelo elegido. La dependencia espacial y los cambios territoriales requieren validación adicional. Los resultados describen asociaciones territoriales de acceso declarado en 2024 y no permiten inferencia causal ni individual.
 
 ## H4_1 · Segmentación municipal con K-Means
 
 El notebook agrupa los municipios de La Paz según los porcentajes de viviendas con Internet fijo y móvil del Censo 2024. Lee la tabla del EDA incluida en el repositorio (`outputs/tablas/municipios.csv`), por lo que se puede ejecutar desde un clon nuevo con las dependencias de `requirements.txt`. [Abrir el notebook H4_1](notebooks/H4_1_KMeans_Internet_LaPaz.ipynb)
 
-El análisis estandariza ambas variables, compara la inercia y la silueta para varios valores de *k* y selecciona el de mayor silueta media. Para cada perfil muestra su tamaño, las tasas medias y un municipio representativo. Cada municipio pesa una vez.
+El análisis estandariza ambas variables, compara la inercia y la silueta para varios valores de *k* y selecciona el de mayor silueta media. También informa el codo geométrico por distancia máxima a la cuerda en ejes normalizados. Para cada perfil muestra su tamaño, las tasas medias y un municipio representativo. Cada municipio pesa una vez.
 
 ```bash
 jupyter nbconvert --to notebook --execute --inplace notebooks/H4_1_KMeans_Internet_LaPaz.ipynb
@@ -328,7 +365,7 @@ Crear la configuración local y ejecutar Vite:
 ```bash
 cd frontend
 cp .env.example .env
-npm install
+npm ci
 npm run dev
 ```
 

@@ -157,10 +157,11 @@ def _variable_table(
 def preparar_dataset_modelo(
     project_root: Path,
     prefer_cache: bool = True,
+    source_dir: Path | None = None,
 ) -> PreparedDataset:
     """Carga La Paz, conserva el universo TIC y elimina targets indeterminados."""
 
-    source_dir = project_root / "Base de datos CSV"
+    source_dir = source_dir if source_dir is not None else project_root / "Base de datos CSV"
     source = source_dir / "Vivienda_CPV-2024.csv"
     dictionary_path = source_dir / "Diccionario de variables CPV 2024.xlsx"
     cached = project_root / "outputs" / "datos" / "vivienda_lapaz_seleccion.csv.gz"
@@ -492,10 +493,11 @@ def ejecutar_entrenamiento(
     project_root: Path,
     prefer_cache: bool = True,
     save_outputs: bool = True,
+    source_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Ejecuta el flujo completo y opcionalmente guarda todos los artefactos."""
 
-    prepared = preparar_dataset_modelo(project_root, prefer_cache=prefer_cache)
+    prepared = preparar_dataset_modelo(project_root, prefer_cache, source_dir)
     X_train, X_test, y_train, y_test, index_train, index_test = dividir_train_test(
         prepared.X, prepared.y, prepared.indices
     )

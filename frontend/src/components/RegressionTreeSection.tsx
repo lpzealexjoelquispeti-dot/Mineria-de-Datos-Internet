@@ -18,6 +18,8 @@ const LABELS: Record<string, string> = {
   pct_urbano: "Viviendas urbanas", pct_con_energia: "Electricidad",
   pct_computadora: "Computadora", pct_celular: "Celular",
   pct_3_o_mas_habitaciones: "3+ habitaciones", promedio_habitaciones: "Habitaciones", promedio_personas: "Personas",
+  pct_red_publica_universo: "Red eléctrica pública", pct_computadora_universo: "Computadora (universo TIC)",
+  pct_celular_universo: "Celular (universo TIC)", pct_3_o_mas_habitaciones_universo: "3+ habitaciones (universo TIC)",
 };
 const decimal = (value: number) => value.toLocaleString("es-BO", { maximumFractionDigits: 3 });
 
@@ -114,8 +116,8 @@ export function RegressionTreeSection() {
             </div>
             <p className="model-disclaimer">{model.gridsearch.combinaciones_evaluadas} configuraciones · {model.gridsearch.ajustes_cv} ajustes CV. MSE CV: {decimal(model.gridsearch.mejor_mse_cv)} pp²; desviación: {decimal(model.gridsearch.std_mse_cv)} pp².</p>
             <p className="model-disclaimer">Target mínimo {formatPercent(model.registros.estadisticos_target.minimo)}, máximo {formatPercent(model.registros.estadisticos_target.maximo)}, media {formatPercent(model.registros.estadisticos_target.promedio)} y mediana {formatPercent(model.registros.estadisticos_target.mediana)}.</p>
-            <p className="model-disclaimer">CV: {model.gridsearch.configuracion_cv.tipo}, {model.gridsearch.cv} folds con shuffle y semilla {model.gridsearch.configuracion_cv.random_state}. Dos variantes, {formatNumber(model.gridsearch.ajustes_cv_totales)} ajustes CV en total.</p>
-            <p className="model-disclaimer">Habitaciones: variante {model.seleccion_features.variante} · {model.seleccion_features.variante === "B" ? "Porcentaje con tres o más" : "Promedio de códigos"}. Selección mediante MSE CV de train.</p>
+            <p className="model-disclaimer">CV: {model.gridsearch.configuracion_cv.tipo}, {model.gridsearch.cv} folds con shuffle y semilla {model.gridsearch.configuracion_cv.random_state}. {model.comparacion_features.length} variantes, {formatNumber(model.gridsearch.ajustes_cv_totales)} ajustes CV en total.</p>
+            <p className="model-disclaimer">Variante {model.seleccion_features.variante} · {model.seleccion_features.motivo}</p>
             <p className="model-disclaimer">Variables seleccionadas: {model.seleccion_features.variables.map((variable) => LABELS[variable] ?? variable).join(", ")}.</p>
             <p className="leakage-note">{model.target.nota_leakage}</p>
           </article>
