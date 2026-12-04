@@ -1,0 +1,36 @@
+{
+  "referencia": {
+    "k": 2,
+    "inercia": 97.51297536103355,
+    "silueta": 0.7899646180160361,
+    "menor_grupo": 2
+  },
+  "coincidencia_ari_con_asignacion_publicada": 1.0,
+  "ari_minimo_entre_semillas": 0.6396978758168084,
+  "ari_sin_la_paz_y_el_alto_mismo_k": 0.0,
+  "interior": {
+    "k": 2,
+    "inercia": 87.53719984763919,
+    "silueta": 0.54440625382926,
+    "menor_grupo": 16
+  },
+  "minimo_municipios_por_perfil": 5,
+  "escalados": [
+    {
+      "muestra": "87 municipios",
+      "k": 2,
+      "inercia": 187.17079724772162,
+      "silueta": 0.877621928557126,
+      "menor_grupo": 2,
+      "ari_robusto_vs_estandar": 1.0
+    },
+    {
+      "muestra": "85 municipios",
+      "k": 2,
+      "inercia": 81.13366003126997,
+      "silueta": 0.6306983605415661,
+      "menor_grupo": 12,
+      "ari_robusto_vs_estandar": 0.774719187783091
+    }
+  ]
+}
