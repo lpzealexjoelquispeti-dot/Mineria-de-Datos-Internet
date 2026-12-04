@@ -33,9 +33,15 @@ python scripts/exportar_entrega_pdf.py
 
 La [presentación inicial](historico/Presentacion.pptx), los [Excel de trabajo](../data/historico/) y el [notebook de evaluación inicial](../notebooks/avances/) se conservan en sus carpetas de referencia.
 
-## Ensayo de la defensa
+- [Informe de avance de la fase 2](historico/Proyecto_DM_Fase2_UNIFRANZ_clasificacion_6_paginas.pdf)
+- [Guía H3_3 de Cristopher](H3_3_GUIA.md) y [resultados de su variante municipal](../outputs/h3_3/)
 
-Las diapositivas indican un reparto propuesto para que cada persona ensaye y
-valide su sección. El historial de Git y los PR registran quién implementó
-cada cambio. Para cerrar la entrega, el equipo debe cotejar el reparto con
-la nómina oficial y aplicar las observaciones que el docente dio en clase.
+## Aportes del equipo en el historial
+
+| Integrante | Aporte verificable |
+| --- | --- |
+| Alex Quispe | [Segmentación municipal de referencia con K-Means](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/91f7dd0) |
+| Cristopher | [Evaluación grupal CRISP-DM](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/5e541d4) y [variante independiente de regresión municipal](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/8819a14) |
+| Galilea | [Validación con provincia reservada](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/373f003) y [detalle municipal en el dashboard](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/d76cbf8) |
+| Limber | [Análisis exploratorio](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/6f0fa37) y [dashboard inicial](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/9990fb7) |
+| Villa | [Priorización municipal](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/7ab0758) y [estabilidad de K-Means](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/275a490) |
