@@ -9,7 +9,6 @@ export function OutliersSection({ outliers }: { outliers: OutliersResponse }) {
   return (
     <section className="outliers-section">
       <div className="outliers-intro">
-        <p className="section-number">Lectura estadística</p>
         <h2>Territorios atípicos</h2>
         <p>{outliers.descripcion}</p>
         <div className="method-pill">

@@ -18,3 +18,4 @@ Los informes de las primeras fases conservan las rutas y observaciones de su fec
 - [Trazabilidad de visualizaciones](22_TRAZABILIDAD_VISUALIZACIONES.csv)
 - [Pruebas del dashboard](23_PRUEBAS_DASHBOARD.md)
 - [Guía de demostración](24_GUIA_DEMOSTRACION_SISTEMA.md)
+- [Auditoría y refinamiento visual](auditoria/25_AUDITORIA_Y_REFINAMIENTO_VISUAL.md)

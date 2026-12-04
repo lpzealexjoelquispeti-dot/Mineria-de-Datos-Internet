@@ -1,41 +1,19 @@
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-
 import type { DistribucionResponse } from "../types/api";
-import { buildHistogram, formatPercent } from "../utils/format";
-import { Panel } from "./Panel";
+import { buildHistogram, formatNumber } from "../utils/format";
+import { percentage, XYPlot } from "./AnalysisUI";
 import { EmptyState } from "./States";
 
-
-export function DistributionChart({ distribution }: { distribution: DistribucionResponse }) {
+export function DistributionChart({ distribution, color }: { distribution: DistribucionResponse; color: string }) {
   const histogram = buildHistogram(distribution.items.map((item) => item.valor));
-  return (
-    <Panel
-      number="Dispersión municipal"
-      title="Distribución de conectividad"
-      note={<>Mediana: <strong>{formatPercent(distribution.mediana)}</strong></>}
-      className="panel--chart"
-    >
-      {distribution.items.length === 0 ? <EmptyState /> : (
-        <div className="chart chart--medium" aria-label="Distribución municipal de conectividad">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={histogram} margin={{ top: 18, right: 8, left: -20, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 5" vertical={false} stroke="#d9e2ec" />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
-              <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
-              <Tooltip formatter={(value: number) => [`${value} municipios`, "Frecuencia"]} labelFormatter={(label) => `${label} %`} cursor={{ fill: "#edf4f7" }} />
-              <Bar dataKey="cantidad" fill="#4fa9a5" radius={[5, 5, 0, 0]} maxBarSize={42} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      )}
-    </Panel>
-  );
+  const step = Math.max(1, Math.ceil(Math.max(...histogram.map((item) => item.cantidad)) / 4));
+  return <article className="analysis-card distribution-figure">
+    <h2>En qué rangos se concentran los municipios</h2>
+    <p>Mediana de la selección <strong>{percentage(distribution.mediana)}</strong></p>
+    {!distribution.items.length ? <EmptyState /> : <XYPlot title="Histograma de la tasa municipal"
+      xTicks={[0, 20, 40, 60, 80, 100]} yTicks={[0, step, 2 * step, 3 * step, 4 * step]}
+      xLabel="Tasa municipal (%)" yLabel="Número de municipios"
+      series={[{ name: "Municipios", color, kind: "bars", points: histogram.map((bin, i) => ({
+        x: i * 10 + 5, y: bin.cantidad, label: bin.label + " % · " + formatNumber(bin.cantidad) + " municipios",
+      })) }]} />}
+  </article>;
 }

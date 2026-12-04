@@ -15,10 +15,11 @@ function fetchOnce<T>(load: () => Promise<T>): Promise<T> {
   return request;
 }
 
-export function useResource<T>(load: () => Promise<T>) {
+export function useResource<T>(load: () => Promise<T>, enabled = true) {
   const [result, setResult] = useState<{ loader: typeof load; value: Result<T> }>();
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
+    if (!enabled) return;
     let active = true;
     fetchOnce(load).then(
       (data) => { if (active) setResult({ loader: load, value: { data } }); },
@@ -29,7 +30,7 @@ export function useResource<T>(load: () => Promise<T>) {
       },
     );
     return () => { active = false; };
-  }, [load, attempt]);
+  }, [load, attempt, enabled]);
   const value: Resource<T> = result?.loader === load ? result.value : {};
   return {
     ...value,

@@ -21,11 +21,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background:
-    linear-gradient(rgba(17, 39, 68, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(17, 39, 68, 0.035) 1px, transparent 1px),
-    #eef3f7;
-  background-size: 28px 28px;
+  background: #f5f7f6;
 }
 
 button, select { font: inherit; }
@@ -135,7 +131,6 @@ main {
   box-shadow: 0 7px 22px rgba(17, 39, 68, 0.065);
 }
 
-.kpi::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--accent); }
 .kpi--navy { --accent: var(--navy); }
 .kpi--cyan { --accent: var(--cyan); }
 .kpi--amber { --accent: var(--amber); }
@@ -218,7 +213,7 @@ main {
   gap: 20px 30px;
   margin-top: 18px;
   padding: 24px 28px;
-  border-top: 3px solid var(--navy);
+  border-top: 1px solid var(--line);
   border-radius: 0 0 12px 12px;
   color: #52667d;
   background: rgba(255, 255, 255, 0.78);
