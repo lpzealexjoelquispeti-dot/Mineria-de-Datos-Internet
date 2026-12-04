@@ -383,7 +383,7 @@ def test_exported_rules_match_serialized_final_model_and_features(run):
     features = result["seleccion_features"]["variables"]
     assert list(restored.feature_names_in_) == features
     expected = export_text(model, feature_names=features, decimals=6, max_depth=max(1, model.get_depth()))
-    assert (destination / result["artefactos"]["reglas"]).read_text() == expected
+    assert (destination / result["artefactos"]["reglas"]).read_text(encoding="utf-8") == expected
     runtime = result["_runtime"]
     assert runtime["pipeline"] is runtime["search"].best_estimator_
     row = runtime["X_test"].iloc[:1]
