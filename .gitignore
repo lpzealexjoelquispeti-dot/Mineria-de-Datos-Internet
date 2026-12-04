@@ -21,3 +21,6 @@ frontend/.env
 
 # Copia filtrada local, regenerada por el notebook.
 /outputs/datos/
+
+# Figuras derivadas de las salidas versionadas, regenerables para la defensa.
+/outputs/defensa/

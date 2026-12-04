@@ -4,6 +4,7 @@ import { Activity, Database, RadioTower, Router, WifiOff } from "lucide-react";
 import { AreaChart } from "../components/AreaChart";
 import { DistributionChart } from "../components/DistributionChart";
 import { RegressionTreeSection } from "../components/RegressionTreeSection";
+import { ProvincialValidationSection } from "../components/ProvincialValidationSection";
 import { DecisionTreeSection } from "../components/DecisionTreeSection";
 import { FindingsSection } from "../components/FindingsSection";
 import { Header } from "../components/Header";
@@ -83,6 +84,7 @@ export default function Dashboard() {
           <LogisticRegressionSection model={data.regresion} />
           <DecisionTreeSection model={data.arbol} />
           <RegressionTreeSection />
+          <ProvincialValidationSection />
 
           <footer className="method-footer">
             <div>

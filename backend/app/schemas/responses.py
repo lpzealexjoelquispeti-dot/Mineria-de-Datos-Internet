@@ -202,6 +202,48 @@ class RegressionMetricsDifference(BaseModel):
     r2: float
 
 
+class ErrorProvincia(BaseModel):
+    provincia_codigo: str
+    provincia: str
+    municipios: int = Field(gt=0)
+    mae_arbol_pp: float = Field(ge=0, le=100)
+    mae_base_pp: float = Field(ge=0, le=100)
+    sesgo_arbol_pp: float = Field(ge=-100, le=100)
+    sesgo_base_pp: float = Field(ge=-100, le=100)
+    mejora_arbol_pp: float = Field(ge=-100, le=100)
+    menor_error: Literal["arbol", "base", "empate"]
+
+
+class ValidacionProvincialResumen(BaseModel):
+    municipios: int = Field(gt=0)
+    provincias: int = Field(gt=0)
+    provincias_con_menor_mae_del_arbol: int = Field(ge=0)
+    provincias_con_menor_mae_de_la_base: int = Field(ge=0)
+    provincias_con_empate: int = Field(ge=0)
+    arbol: RegressionMetrics
+    base: RegressionMetrics
+    mae_promedio_por_provincia: dict[str, float]
+
+
+class ValidacionProvincialResponse(BaseModel):
+    resumen: ValidacionProvincialResumen
+    provincias: list[ErrorProvincia]
+
+
+class PrediccionProvincial(BaseModel):
+    municipio_codigo: str
+    municipio: str
+    observado_pp: float = Field(ge=0, le=100)
+    pred_arbol_pp: float = Field(ge=0, le=100)
+    pred_base_pp: float = Field(ge=0, le=100)
+    residuo_arbol_pp: float = Field(ge=-100, le=100)
+
+
+class DetalleProvinciaResponse(BaseModel):
+    provincia: ErrorProvincia
+    predicciones: list[PrediccionProvincial]
+
+
 class RegressionFeatureSelection(BaseModel):
     variante: Literal["A", "B"]
     variables: list[str]
