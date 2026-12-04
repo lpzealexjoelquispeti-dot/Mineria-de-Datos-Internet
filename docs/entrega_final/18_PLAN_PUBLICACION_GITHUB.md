@@ -6,7 +6,7 @@ El conector autenticado identificó a `SotoXo` y devolvió `push=true`, `admin=f
 
 ## Secuencia propuesta
 
-1. Revisar localmente las ramas `fix/estabilidad-reproducibilidad`, `feat/evidencias-historicas`, `fix/estructura-repositorio` y `develop`. Actualizar referencias con `git fetch origin --tags`. Confirmar que `origin/main` sigue en el commit revisado y que una eventual rama remota `develop` es ancestro del `develop` local. Si existe trabajo divergente, revisarlo con sus autores antes de una publicación normal.
+1. Revisar localmente las ramas `fix/estabilidad-reproducibilidad`, `feat/evidencias-historicas`, `fix/estructura-repositorio` y `develop`, así como el aporte `38bb46f` de la rama ya publicada `origin/feat/verificacion-tablas-municipales`. Actualizar referencias con `git fetch origin --tags`. `origin/main` y `origin/develop` apuntaban a `91f7dd0` al cierre. Confirmar que `origin/main` sigue en el commit revisado y que `origin/develop` sigue siendo ancestro de `develop`. Si aparece trabajo divergente, revisarlo con sus autores antes de publicar.
 2. Revisar `git log --graph --oneline main..develop` y `git diff --stat main...develop`, además del inventario y la [validación](../auditoria/17_VALIDACION_POST_INTEGRACION.md). Los merges locales ya contienen cada rama de trabajo. Revisarlos por separado con `git show --diff-merges=first-parent <commit-de-merge>`.
 3. Tras recibir autorización, publicar las ramas sin forzar. La secuencia preferida conserva los merges locales como se verificaron. Si GitHub rechaza un cambio de workflow por alcance de credenciales, el propietario o un colaborador autorizado deberá usar una credencial habilitada para actualizar Actions.
 
@@ -22,14 +22,15 @@ El conector autenticado identificó a `SotoXo` y devolvió `push=true`, `admin=f
 
 ### Borradores de revisión por cambio
 
-Los tres cambios ya están integrados localmente en `develop`. Si se publica esa punta completa, sus diferencias se presentan como secciones del único PR de promoción. Abrir PR separados solo tiene sentido si el equipo decide crear primero un `develop` remoto desde la base estable y revisar los cambios uno a uno antes de publicar la rama integrada. En ese caso, revisar la equivalencia de árboles al final y reconciliar merges de revisión sin reescribir referencias.
+Los cambios ya están integrados localmente en `develop`. Al publicar esa punta completa, se pueden presentar en secciones de un único PR de promoción. Para revisar los componentes mediante PR separados, el equipo puede partir del `origin/develop` existente y revisar cada rama antes de publicar la integración local. Después debe conciliar los merges de revisión y comprobar la equivalencia de los árboles. El aporte `38bb46f` ya está en una rama remota, que se conserva con su historial y sin republicarla desde este entorno.
 
 | Rama de origen | Título para revisión | Descripción y evidencia |
 | --- | --- | --- |
 | `fix/estabilidad-reproducibilidad` | Estabiliza la reproducción censal y unifica H3.3 | Conserva los tres commits originales. Corrige FastAPI, UTF-8 y JSON, verifica los seis originales y compara A/B/C con CV común. Enlazar `08_CORRECCIONES_TECNICAS.md` y la comparación H3.3. |
 | `feat/evidencias-historicas` | Integra las evidencias históricas de Cristopher | Importa guía, informe y cuatro agregados municipales. La rama conserva `8819a14` como ancestro, con selección explícita de archivos. Enlazar `14_INTEGRACION_DE_RAMAS.md` y la evidencia de identidad de blobs. |
 | `fix/estructura-repositorio` | Migra las rutas a data y results y prepara la validación | Traslada artefactos con `git mv`, actualiza notebooks, backend y tests, organiza documentación y configura CI sin originales. Enlazar `15_ESTRUCTURA_FINAL_REPOSITORIO.md`, `17_VALIDACION_POST_INTEGRACION.md` y la matriz. |
-| `develop` | Promueve el proyecto validado y trazable a main | Presenta las tres integraciones, la autenticidad de los seis originales, la reproducción de los 48 hallazgos, la compilación y la comprobación del tablero. H3.3 mantiene B, MAE 5,048 pp y R² 0,460. |
+| `feat/verificacion-tablas-municipales` | Comprueba la coherencia de las tablas municipales | Preserva `38bb46f`, de Alexwuuu1. Concilia los totales por área, las tasas municipales y los tamaños de perfiles de K-Means con los CSV versionados. La adaptación de `results/` y el paso de CI forman parte del merge local. |
+| `develop` | Promueve el proyecto validado y trazable a main | Presenta las cuatro integraciones, la autenticidad de los seis originales, la reproducción de los 48 hallazgos, la compilación y la comprobación del tablero. H3.3 mantiene B, MAE 5,048 pp y R² 0,460. |
 
 ## Revisión de archivos antes de autorizar
 

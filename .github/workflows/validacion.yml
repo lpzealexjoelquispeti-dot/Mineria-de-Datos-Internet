@@ -37,6 +37,8 @@ jobs:
           python -m pip check
       - name: Probar minería y artefactos publicados
         run: python -m pytest -q -rs tests
+      - name: Conciliar las tablas municipales publicadas
+        run: python scripts/verificar_tablas_municipales.py
       - name: Probar la API con agregados versionados
         working-directory: backend
         run: python -m pytest -q
