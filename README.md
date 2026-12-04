@@ -136,6 +136,11 @@ El EDA narrativo y sus nueve gráficos permanecen en `notebooks/EDA_Internet_LaP
 jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=600 notebooks/EDA_Internet_LaPaz.ipynb
 ```
 
+La última celda usa `src.pipeline.build_outputs` para generar las tablas y el
+resumen compartidos con el dashboard. Así, al ejecutar solo el notebook
+también quedan disponibles `municipios_area.csv` y los metadatos de generación.
+Para regenerar únicamente esos artefactos, ejecuta `python -m src.pipeline`.
+
 ## Regresión Logística
 
 La primera iteración estima la probabilidad de acceso a Internet fijo y/o móvil en una vivienda u hogar de La Paz. El target `TIENE_ACCESO_INTERNET` se construye con la variable oficial `v19e_f`: `1` se codifica como acceso y `2` como ausencia de acceso; `9 = Sin especificar` no se convierte en la clase negativa.
