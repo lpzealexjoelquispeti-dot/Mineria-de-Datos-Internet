@@ -34,6 +34,7 @@ export function ProvincialValidationSection() {
           <article><span>Error medio del árbol</span><strong>{formatError(summary.arbol.mae)} pp</strong><small>{summary.municipios} municipios</small></article>
           <article><span>Error medio de la referencia</span><strong>{formatError(summary.base.mae)} pp</strong><small>Media del entrenamiento</small></article>
           <article><span>Provincias con menor error del árbol</span><strong>{summary.provincias_con_menor_mae_del_arbol} de {summary.provincias}</strong></article>
+          <article><span>Provincias con menor error de la referencia</span><strong>{summary.provincias_con_menor_mae_de_la_base} de {summary.provincias}</strong></article>
         </div>
         <article className="model-card">
           <div className="model-card__heading">

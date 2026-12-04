@@ -291,6 +291,12 @@ de entrenamiento. El resumen incluye un promedio que da el mismo peso a
 cada municipio y otro que da el mismo peso a cada provincia. La evaluación
 corresponde al Censo 2024 del departamento de La Paz.
 
+La sección **Validación por provincias** del dashboard muestra ambos errores
+y permite seleccionar una provincia para consultar los municipios de prueba.
+El residuo de esta evaluación se calcula como predicción menos valor
+observado. Un valor positivo indica sobreestimación. El sesgo provincial
+promedia los residuos con signo y se interpreta junto con el MAE.
+
 ## H4_1 · Segmentación municipal con K-Means
 
 El notebook agrupa los municipios de La Paz según los porcentajes de viviendas con Internet fijo y móvil del Censo 2024. Lee la tabla del EDA incluida en el repositorio (`outputs/tablas/municipios.csv`), por lo que se puede ejecutar desde un clon nuevo con las dependencias de `requirements.txt`. [Abrir el notebook H4_1](notebooks/H4_1_KMeans_Internet_LaPaz.ipynb)
@@ -371,6 +377,8 @@ Por defecto CORS permite únicamente `http://localhost:5173` y `http://127.0.0.1
 | GET | `/api/mineria/regresion-logistica` | Resultados de la primera iteración guardados en `outputs/modelado/` |
 | GET | `/api/mineria/arbol-clasificacion` | Resultados H3_2, GridSearchCV, umbral ROC, importancias y comparación guardados |
 | GET | `/api/mineria/arbol-regresion` | Resultados H3_3 municipales: errores, CV, baseline, importancia y predicciones guardados |
+| GET | `/api/mineria/validacion-provincial` | Métricas globales y errores por provincia reservada |
+| GET | `/api/mineria/validacion-provincial/{codigo}` | Tasas observadas y predichas de los municipios de la provincia |
 | GET | `/api/calidad` | `faltantes.csv` y auditorías del JSON |
 | GET | `/api/metadata` | Diccionario utilizado, fuente y proceso |
 | GET | `/api/hallazgos` | Hallazgo, hipótesis y conclusiones generados por el pipeline |
