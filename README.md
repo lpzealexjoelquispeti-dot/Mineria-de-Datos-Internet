@@ -268,6 +268,19 @@ jupyter nbconvert --to notebook --execute --inplace notebooks/H4_1_KMeans_Intern
 
 En `outputs/modelado/`, `kmeans_municipios.csv` identifica el perfil de cada municipio, `kmeans_perfiles.csv` resume los grupos y `kmeans_evaluacion.csv` permite revisar la elección de *k*.
 
+### Verificar los resultados municipales
+
+Desde la raíz del proyecto, antes de reutilizar las tablas en otro notebook:
+
+```bash
+python scripts/verificar_tablas_municipales.py
+```
+
+La comprobación usa los CSV versionados y solo requiere Python. Comprueba los
+conteos y porcentajes del EDA, reconcilia los totales por área y municipio, y
+verifica que las asignaciones de K-Means correspondan a las tasas del EDA y a
+los tamaños de perfil publicados.
+
 ## Backend
 
 Iniciar la API:

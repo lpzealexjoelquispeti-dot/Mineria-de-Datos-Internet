@@ -1,0 +1,9 @@
+{
+  "municipios": 87,
+  "municipios_con_ambas_areas": 39,
+  "coincidencias_top_10": 9,
+  "cuantos_top_10_universo": 10,
+  "cuantos_top_10_determinadas": 10,
+  "mediana_cambio_absoluto_puestos": 1.0,
+  "maximo_cambio_absoluto_puestos": 6
+}
