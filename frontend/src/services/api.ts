@@ -10,6 +10,7 @@ import type {
   MetricFilter,
   OrderFilter,
   OutliersResponse,
+  ProvincialValidationResponse,
   Resumen,
   TerritoriosResponse,
 } from "../types/api";
@@ -31,6 +32,8 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 
 export const api = {
+  validacionProvincial: (signal?: AbortSignal) =>
+    request<ProvincialValidationResponse>("/api/mineria/validacion-provincial", signal),
   arbolRegresion: (signal?: AbortSignal) =>
     request<RegressionTreeResponse>("/api/mineria/arbol-regresion", signal),
   resumen: (signal?: AbortSignal) => request<Resumen>("/api/resumen", signal),

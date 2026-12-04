@@ -271,6 +271,32 @@ export interface RegressionMetrics {
   r2: number;
 }
 
+export interface ProvincialError {
+  provincia_codigo: string;
+  provincia: string;
+  municipios: number;
+  mae_arbol_pp: number;
+  mae_base_pp: number;
+  sesgo_arbol_pp: number;
+  sesgo_base_pp: number;
+  mejora_arbol_pp: number;
+  menor_error: "arbol" | "base" | "empate";
+}
+
+export interface ProvincialValidationResponse {
+  resumen: {
+    municipios: number;
+    provincias: number;
+    provincias_con_menor_mae_del_arbol: number;
+    provincias_con_menor_mae_de_la_base: number;
+    provincias_con_empate: number;
+    arbol: RegressionMetrics;
+    base: RegressionMetrics;
+    mae_promedio_por_provincia: { arbol: number; base: number };
+  };
+  provincias: ProvincialError[];
+}
+
 export interface MunicipalPrediction {
   municipio_codigo: string;
   municipio: string;
