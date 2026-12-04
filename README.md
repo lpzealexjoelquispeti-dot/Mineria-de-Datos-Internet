@@ -55,6 +55,19 @@ Coloque los originales con sus nombres exactos en `Base de datos CSV/`:
 
 Los microdatos están excluidos de Git y nunca son modificados por el pipeline. Las huellas SHA-256 de las fuentes utilizadas se guardan en `outputs/resumen_eda.json`.
 
+El [catálogo oficial del CPV 2024](https://anda.ine.gob.bo/index.php/catalog/132/related-materials)
+enlaza al portal de descargas del INE. Para preparar la fuente con el
+[script aportado en la rama de Cristopher](https://github.com/lpzealexjoelquispeti-dot/Mineria-de-Datos-Internet/commit/8819a1416a8e0f6e797dcc7d2e8a1f0ce358c984):
+
+```bash
+python scripts/descargar_datos_censo.py
+python scripts/verificar_fuentes_censo.py
+```
+
+El script descarga el ZIP oficial de aproximadamente 430 MB, verifica la
+huella registrada y extrae solo el CSV de viviendas, el diccionario y el
+cuestionario. Los análisis complementarios usan las tablas agregadas de Git.
+
 ## Instalación
 
 Desde la raíz del proyecto:
@@ -65,6 +78,9 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m pip install -r backend/requirements.txt
 ```
+
+En PowerShell, activa el entorno con `& .\.venv\Scripts\Activate.ps1` o ejecuta
+`\.venv\Scripts\python.exe` indicando la ruta desde la raíz del proyecto.
 
 Se mantienen dos archivos de dependencias deliberadamente:
 
@@ -280,6 +296,24 @@ La comprobación usa los CSV versionados y solo requiere Python. Comprueba los
 conteos y porcentajes del EDA, reconcilia los totales por área y municipio, y
 verifica que las asignaciones de K-Means correspondan a las tasas del EDA y a
 los tamaños de perfil publicados.
+
+### Prioridades municipales y estabilidad de los perfiles
+
+| Análisis | Notebook | Salida |
+| --- | --- | --- |
+| Priorización por tasa y cantidad, brecha urbano-rural y sensibilidad del denominador | [Prioridades municipales](notebooks/H4_EDA_Priorizacion_Municipal.ipynb) | `outputs/priorizacion/` |
+| Sensibilidad de K-Means a semillas, municipios extremos y escalado | [Estabilidad de K-Means](notebooks/H4_KMeans_Estabilidad_Municipal.ipynb) | `outputs/estabilidad_kmeans/` |
+
+```bash
+python -m src.priorizacion_municipal
+python -m src.estabilidad_kmeans
+```
+
+Las tasas usan viviendas del universo TIC. Cada municipio pesa igual al
+ajustar K-Means. Los dos análisis son descriptivos y apoyan la selección de
+casos para contrastar con información territorial adicional.
+
+El [informe, las diapositivas y su trazabilidad](docs/README.md) acompañan la entrega.
 
 ## Backend
 
