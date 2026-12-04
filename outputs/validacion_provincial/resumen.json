@@ -2,6 +2,8 @@
   "municipios": 87,
   "provincias": 20,
   "provincias_con_menor_mae_del_arbol": 17,
+  "provincias_con_menor_mae_de_la_base": 3,
+  "provincias_con_empate": 0,
   "arbol": {
     "mse": 42.79897438536679,
     "rmse": 6.542092508163331,

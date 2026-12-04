@@ -56,3 +56,9 @@ def test_reserva_la_provincia_completa_para_ambos_modelos():
     assert resumen["municipios"] == 12
     assert resumen["provincias"] == 4
     assert resumen["base"]["mae"] == pytest.approx(provincias["mae_base_pp"].mean())
+    assert provincias["sesgo_base_pp"].abs().le(provincias["mae_base_pp"]).all()
+    assert (
+        resumen["provincias_con_menor_mae_del_arbol"]
+        + resumen["provincias_con_menor_mae_de_la_base"]
+        + resumen["provincias_con_empate"]
+    ) == len(provincias)

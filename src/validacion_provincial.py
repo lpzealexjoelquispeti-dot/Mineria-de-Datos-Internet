@@ -94,9 +94,9 @@ def evaluar_por_provincia(datos, grid=GRID):
         resultado["pred_arbol_pp"] = busqueda.predict(x_test)
         resultado["pred_base_pp"] = base.predict(x_test)
         for modelo in ("arbol", "base"):
-            resultado[f"error_abs_{modelo}_pp"] = (
-                resultado[f"pred_{modelo}_pp"] - resultado[TARGET]
-            ).abs()
+            error = resultado[f"pred_{modelo}_pp"] - resultado[TARGET]
+            resultado[f"residuo_{modelo}_pp"] = error
+            resultado[f"error_abs_{modelo}_pp"] = error.abs()
         predicciones.append(resultado)
 
         ajustes.append({
@@ -118,12 +118,21 @@ def resumir(detalle):
         municipios=(CODIGO, "size"),
         mae_arbol_pp=("error_abs_arbol_pp", "mean"),
         mae_base_pp=("error_abs_base_pp", "mean"),
+        sesgo_arbol_pp=("residuo_arbol_pp", "mean"),
+        sesgo_base_pp=("residuo_base_pp", "mean"),
     )
     por_provincia["mejora_arbol_pp"] = por_provincia["mae_base_pp"] - por_provincia["mae_arbol_pp"]
+    mejora = por_provincia["mejora_arbol_pp"]
+    empate = np.isclose(mejora, 0, atol=1e-9, rtol=0)
+    por_provincia["menor_error"] = np.select(
+        [empate, mejora.gt(0)], ["empate", "arbol"], default="base"
+    )
     resumen = {
         "municipios": len(detalle),
         "provincias": len(por_provincia),
-        "provincias_con_menor_mae_del_arbol": int((por_provincia["mejora_arbol_pp"] > 0).sum()),
+        "provincias_con_menor_mae_del_arbol": int(por_provincia["menor_error"].eq("arbol").sum()),
+        "provincias_con_menor_mae_de_la_base": int(por_provincia["menor_error"].eq("base").sum()),
+        "provincias_con_empate": int(empate.sum()),
         "arbol": calcular_metricas(detalle[TARGET], detalle["pred_arbol_pp"].to_numpy()),
         "base": calcular_metricas(detalle[TARGET], detalle["pred_base_pp"].to_numpy()),
         "mae_promedio_por_provincia": {
