@@ -1,6 +1,6 @@
 # Trazabilidad individual
 
-La matriz revisa los 27 commits hasta el merge de evidencias 7afa0e5. Los archivos de un merge se enumeran frente a su primer padre. La autoría del código incorporado se mantiene en los commits de origen. Los nombres de la tabla reflejan la identidad declarada en Git y su grado de corroboración.
+La matriz revisa los 28 commits hasta la migración `f88efcf`. Los archivos de un merge se enumeran frente a su primer padre. La autoría del código incorporado se mantiene en los commits de origen. Los nombres de la tabla reflejan la identidad declarada en Git y su grado de corroboración.
 
 [CSV con hashes completos, archivos y descripción original](16_TRAZABILIDAD_INDIVIDUAL.csv) · [Auditoría anterior de identidades](03_APORTES_INDIVIDUALES.md)
 
@@ -33,10 +33,11 @@ La matriz revisa los 27 commits hasta el merge de evidencias 7afa0e5. Los archiv
 | Cristopher Iori Lazcano Gutierrez | 8819a14 | rama-cris | H3_3_GUIA.md, H3_3_Arbol_Regresion_Internet_LaPaz.ipynb (20) | H3.3 independiente y descargador INE | Modelado y preparación | Cuenta Crisr vinculada y guía original | Integración selectiva y criterio C |
 | SotoXo | b53b60a | feat/evidencias-historicas | H3_3_GUIA.md, Proyecto_DM_Fase2_UNIFRANZ_clasificacion_6_paginas.pdf (6) | Selección de seis blobs históricos | Evaluación | Autor y padres registrados. Procedencia en docs/evidencias | Merge 7afa0e5 |
 | SotoXo | 7afa0e5 | develop | H3_3_GUIA.md, Proyecto_DM_Fase2_UNIFRANZ_clasificacion_6_paginas.pdf (6) | Integración de evidencias históricas | Evaluación | Autor y padres registrados | Integrado |
+| SotoXo | f88efcf | fix/estructura-repositorio | CONTRIBUTING.md, validacion.yml, integridad_originales.json (128) | Migración de datos y resultados, Git Flow y CI | Evaluación y despliegue | Árbol de Git y validación posterior | Integrado en `develop` |
 
 ## Confirmaciones y tareas reales
 
 - Crisr y Crisshubb se mantienen como cuentas distintas hasta que el equipo acredite su relación. Los commits reconocen los aportes de cada cuenta.
 - Galilea y Villa comparten la punta histórica fefe708. El autor registrado es Alexcito. El trabajo académico realizado fuera de Git queda pendiente de confirmación con evidencias fechadas.
 - Galilea puede verificar el diccionario y el universo TIC y aportar ejemplos de conciliación por área en una rama propia. Villa puede repetir la instalación en un clon limpio, comprobar los filtros con evidencia y plantear mejoras documentales en una rama propia. Estas propuestas no atribuyen aportes previos.
-- Los commits posteriores de migración y cierre se consultan con git log 7afa0e5..develop. Su autor local es SotoXo y cubren la reorganización y validación de esta fase.
+- El commit de validación y el merge de cierre se consultan con `git log f88efcf..develop`. Su autor local es SotoXo.

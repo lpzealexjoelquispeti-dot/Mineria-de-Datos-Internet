@@ -7,7 +7,7 @@ El conector autenticado identificó a `SotoXo` y devolvió `push=true`, `admin=f
 ## Secuencia propuesta
 
 1. Revisar localmente las ramas `fix/estabilidad-reproducibilidad`, `feat/evidencias-historicas`, `fix/estructura-repositorio` y `develop`. Actualizar referencias con `git fetch origin --tags`. Confirmar que `origin/main` sigue en el commit revisado y que una eventual rama remota `develop` es ancestro del `develop` local. Si existe trabajo divergente, revisarlo con sus autores antes de una publicación normal.
-2. Revisar `git log --graph --oneline main..develop` y `git diff --stat main...develop`, además del inventario y la [validación](../auditoria/17_VALIDACION_POST_INTEGRACION.md). Los merges locales ya contienen cada rama de trabajo. Revisarlos por separado con `git show --first-parent <commit-de-merge>`.
+2. Revisar `git log --graph --oneline main..develop` y `git diff --stat main...develop`, además del inventario y la [validación](../auditoria/17_VALIDACION_POST_INTEGRACION.md). Los merges locales ya contienen cada rama de trabajo. Revisarlos por separado con `git show --diff-merges=first-parent <commit-de-merge>`.
 3. Tras recibir autorización, publicar las ramas sin forzar. La secuencia preferida conserva los merges locales como se verificaron. Si GitHub rechaza un cambio de workflow por alcance de credenciales, el propietario o un colaborador autorizado deberá usar una credencial habilitada para actualizar Actions.
 
    ```bash
@@ -33,6 +33,6 @@ Los tres cambios ya están integrados localmente en `develop`. Si se publica esa
 
 ## Revisión de archivos antes de autorizar
 
-Comprobar el índice y los objetos nuevos de la historia a publicar. Los CSV agregados, los `.joblib` y las tablas de predicciones derivadas ya versionadas se trasladaron a `results/`. Los originales y el ZIP, los subconjuntos de microdatos, las ejecuciones, los entornos y `node_modules` quedan fuera del índice. Revisar `.env*`, llaves privadas, tokens y archivos temporales. Los `.env.example` contienen únicamente parámetros de ejemplo. Los informes vigentes omiten rutas locales innecesarias. Los commits de fases previas preservan los comprobantes y menciones históricas que ya existían, con su autoría intacta.
+Comprobar el índice y los objetos nuevos de la historia a publicar. Los CSV agregados, los `.joblib` y las tablas de predicciones derivadas ya versionadas se trasladaron a `results/`. Los originales y el ZIP, los subconjuntos de microdatos, las ejecuciones, los entornos y `node_modules` quedan fuera del índice. El examen de archivos y blobs contrastó `.env*`, patrones de llaves privadas, tokens y rutas locales. Los `.env.example` contienen únicamente parámetros de ejemplo. El único hallazgo histórico fue la antigua ruta genérica de Descargas en `auditoria_entrega_final/05_REPRODUCIBILIDAD.md` en la historia de la Tarea 3. Se retiró de la versión vigente. Como se preservaron los commits, el propietario debe conocer ese hallazgo al revisar el historial de las ramas antes de autorizar la publicación.
 
 Durante la Tarea 4 se consultó GitHub y se actualizaron las referencias locales. La publicación, los PR y los cambios de configuración quedan pendientes de autorización.
