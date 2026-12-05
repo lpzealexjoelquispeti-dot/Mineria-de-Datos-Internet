@@ -1,9 +1,7 @@
-# Fuentes de datos
+# Insumos censales
 
-La fuente del proyecto es el [Censo de Población y Vivienda 2024 del INE](https://anda.ine.gob.bo/index.php/catalog/132/related-materials).
-Desde la raíz, `python scripts/descargar_datos_censo.py` prepara el CSV de
-viviendas, el diccionario y el cuestionario en `Base de datos CSV/`, la ruta
-que usa el pipeline. El ZIP y los originales permanecen fuera del repositorio.
+`manifiestos/integridad_originales.json` versiona los tamaños y huellas SHA-256 de los seis archivos oficiales. El descargador usa ese manifiesto y deposita los datos en `originales/`, una carpeta local ignorada. Ejecuta `python scripts/descargar_datos_censo.py` desde la raíz del proyecto, o añade `--solo-verificar` si los datos ya están presentes.
 
-Los análisis que parten de [tablas agregadas](../outputs/tablas/) pueden
-ejecutarse desde un clon con las dependencias instaladas y sin esa descarga.
+Si migras un clon que todavía tiene la carpeta `Base de datos CSV/`, muévela una sola vez a `data/originales/` cuando ese destino esté libre, o señala la carpeta existente con `--datos` en el descargador y en el flujo integral. La huella de contenido permite comprobar que el traslado conserva los originales. [Fuentes y procedimiento](../docs/reproducibilidad/FUENTES_CENSALES.md)
+
+El [catálogo del Censo de Población y Vivienda 2024 del INE](https://anda.ine.gob.bo/index.php/catalog/132/related-materials) contiene la documentación oficial. Los análisis complementarios parten de [tablas agregadas](../results/tablas/) y pueden reproducirse sin descargar los microdatos.

@@ -3,6 +3,7 @@ import {
 } from "recharts";
 
 import { useProvincialValidation } from "../hooks/useProvincialValidation";
+import { ChartTools, Evidence, ViewTitle } from "./AnalysisUI";
 import { ProvincialDetail } from "./ProvincialDetail";
 import { LoadingState } from "./States";
 
@@ -17,13 +18,10 @@ export function ProvincialValidationSection() {
   const biggestErrors = data?.provincias.slice(0, 6);
 
   return (
-    <section className="model-section regression-section" aria-labelledby="provincial-title">
-      <div className="model-hero model-hero--regression">
-        <div>
-          <h2 id="provincial-title">Validación por provincias</h2>
-          <p>En cada prueba se reserva una provincia completa. El árbol se ajusta con los municipios de las demás provincias.</p>
-        </div>
-      </div>
+    <section className="model-section regression-section" aria-label="Validación provincial complementaria">
+      <ViewTitle phase="Evaluación" title="Validación por provincias">
+        El árbol predice el acceso a Internet de los municipios de una provincia tras entrenar con las demás.
+      </ViewTitle>
       {!data && !error && <LoadingState />}
       {error && <div className="state-card state-card--error" role="alert">
         <div><strong>No se pudo cargar la validación provincial</strong><p>{error}</p></div>
@@ -38,14 +36,17 @@ export function ProvincialValidationSection() {
         </div>
         <article className="model-card">
           <div className="model-card__heading">
-            <h3>Provincias con mayor error del árbol</h3>
+            <h2>Provincias con mayor error del árbol</h2>
           </div>
+          <ChartTools title="Provincias con mayor error del árbol" filename="errores-por-provincia"
+            source="Censo 2024 · results/validacion_provincial/errores_por_provincia.csv"
+            legend={["Árbol municipal", "Media de entrenamiento"]}>
           <div className="provincial-chart">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={biggestErrors} layout="vertical" margin={{ top: 10, right: 24, bottom: 10 }}>
                 <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                 <XAxis type="number" unit=" pp" />
-                <YAxis type="category" dataKey="provincia" width={128} tick={{ fontSize: 11 }} />
+                <YAxis type="category" dataKey="provincia" width={132} tick={{ fontSize: 13 }} />
                 <Tooltip formatter={(value: number) => `${formatError(value)} pp`} />
                 <Legend />
                 <Bar dataKey="mae_arbol_pp" name="Árbol municipal" fill="#167f87" />
@@ -53,9 +54,14 @@ export function ProvincialValidationSection() {
               </BarChart>
             </ResponsiveContainer>
           </div>
+          </ChartTools>
           <p className="model-disclaimer">El MAE es el error absoluto medio. Se mide en puntos porcentuales de acceso a Internet.</p>
         </article>
         {data && data.provincias.length > 0 && <ProvincialDetail provinces={data.provincias} />}
+        <Evidence result="results/validacion_provincial/errores_por_provincia.csv"
+          method="LeaveOneGroupOut por provincia y GroupKFold interno para elegir A/B · src/validacion_provincial.py"
+          denominator="87 municipios de 20 provincias"
+          limitation="Evaluación territorial complementaria a la partición oficial de 18 municipios." />
       </>}
     </section>
   );

@@ -1,4 +1,6 @@
-fastapi>=0.115,<1
+fastapi==0.165.1
+# FastAPI 0.165.1 llama a la firma anterior de get_logger.
+opentelemetry-api==1.45.0
 uvicorn[standard]>=0.30,<1
 pydantic>=2.8,<3
 pytest>=8,<9

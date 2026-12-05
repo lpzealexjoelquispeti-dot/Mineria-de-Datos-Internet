@@ -14,8 +14,9 @@ from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, S
 
 
 RAIZ = Path(__file__).resolve().parents[1]
-SALIDAS = RAIZ / "outputs"
+SALIDAS = RAIZ / "results"
 DOCS = RAIZ / "docs"
+DESTINO = RAIZ / "ejecuciones" / "pdf-referencia"
 VERDE = colors.HexColor("#006a61")
 OSCURO = colors.HexColor("#163341")
 GRIS = colors.HexColor("#536773")
@@ -73,7 +74,7 @@ def imagen(ruta, ancho, alto_max):
 
 
 def informe(d):
-    ruta = DOCS / "Informe_Final_Conectividad_La_Paz.pdf"
+    ruta = DESTINO / "Informe_Final_Conectividad_La_Paz.pdf"
     estilos = {
         "titulo": ParagraphStyle("Título", fontName="Helvetica-Bold", fontSize=34, leading=39, textColor=OSCURO, spaceAfter=19),
         "cap": ParagraphStyle("Capítulo", fontName="Helvetica-Bold", fontSize=23, leading=27, textColor=OSCURO, spaceAfter=13),
@@ -160,7 +161,7 @@ def informe(d):
         [fila["modelo"], decimal(fila["mae"]), decimal(fila["rmse"])] for fila in d["regresion"]
     ], [275, 101, 101])
     p("El árbol territorial redujo el error absoluto medio frente al predictor de media en los municipios reservados. La evaluación corresponde a una sola partición de 18 municipios. Los errores se interpretan en puntos porcentuales de acceso declarado.")
-    p("Fuente: outputs/tablas/areas.csv y tablas de comparación en outputs/modelado/.", "pie")
+    p("Fuente: results/tablas/areas.csv y tablas de comparación en results/modelado/.", "pie")
 
     cap("5. Prioridades municipales")
     pr = d["prioridad"]
@@ -208,7 +209,7 @@ def informe(d):
 
 
 def presentacion(d):
-    ruta = DOCS / "Presentacion_Final_Conectividad_La_Paz.pdf"
+    ruta = DESTINO / "Presentacion_Final_Conectividad_La_Paz.pdf"
     lienzo = canvas.Canvas(str(ruta), pagesize=(960, 540))
     ancho, alto = 960, 540
     lienzo.setTitle("Conectividad digital en La Paz")
@@ -250,7 +251,7 @@ def presentacion(d):
     texto("¿Dónde conviene empezar a revisar la falta de acceso a Internet?", 57, 362, 805, 30)
     caja(f"{decimal(d['brecha'])} pp", "Brecha de acceso urbano-rural", 57, 249, 385)
     caja(f"{decimal(d['acceso']['% Sí'])} %", "Viviendas con algún Internet en el universo TIC", 463, 249, 420)
-    terminar("Fuente: INE, Censo 2024 · outputs/resumen_eda.json y outputs/tablas/areas.csv")
+    terminar("Fuente: INE, Censo 2024 · results/resumen_eda.json y results/tablas/areas.csv")
 
     pagina("COMPRENSIÓN Y PREPARACIÓN", "Un mismo universo para comparar")
     caja(entero(d["registros"]), "Registros de vivienda en La Paz", 57, 355)
@@ -258,7 +259,7 @@ def presentacion(d):
     caja(entero(d["acceso"]["Sin especificar"]), "Respuestas sin especificar dentro del universo", 633, 355)
     texto("Tasa de acceso = respuestas Sí ÷ viviendas elegibles × 100", 57, 210, 840, 23, True)
     texto("La tasa principal conserva la categoría «Sin especificar» en el denominador. El análisis de sensibilidad recalcula el indicador entre respuestas determinadas.", 57, 163, 800, 21)
-    terminar("Fuente: outputs/resumen_eda.json · Notebook EDA_Internet_LaPaz.ipynb")
+    terminar("Fuente: results/resumen_eda.json · Notebook EDA_Internet_LaPaz.ipynb")
 
     pagina("RESULTADOS · DEFENSA PROPUESTA PARA LIMBER", "La brecha urbano-rural fue de " + decimal(d["brecha"]) + " pp")
     for nombre, valor, y, color in (("Urbana", d["urbano"], 286, VERDE), ("Rural", d["rural"], 188, colors.HexColor("#779da1"))):
@@ -269,7 +270,7 @@ def presentacion(d):
         lienzo.roundRect(188, y, 618 * valor / 100, 37, 5, fill=1, stroke=0)
         texto(f"{decimal(valor)} %", 823, y + 31, 100, 18, True)
     texto("Porcentaje de viviendas con algún Internet. Ambas barras comparten una escala de 0 a 100 %.", 57, 115, 850, 17)
-    terminar("Fuente: outputs/tablas/areas.csv")
+    terminar("Fuente: results/tablas/areas.csv")
 
     pagina("RESULTADOS · DEFENSA PROPUESTA PARA CRISTOPHER", "El árbol territorial redujo el error medio")
     for fila, x, etiqueta in zip(d["regresion"], (57, 378), ("Predictor basado en la media", "Árbol de regresión municipal")):
@@ -277,7 +278,7 @@ def presentacion(d):
     filas = d["clasificacion"]
     texto(f"En clasificación por vivienda, la ROC AUC fue {decimal(filas[0]['roc_auc'], 3)} para logística y {decimal(filas[1]['roc_auc'], 3)} para el árbol.", 57, 207, 820, 22, True)
     texto("Para la regresión territorial se reservaron 18 municipios de prueba. El error se expresa en puntos porcentuales de acceso.", 57, 135, 850, 18)
-    terminar("Fuente: outputs/modelado/comparacion_baseline_arbol_regresion.csv y comparacion_modelos_clasificacion.csv")
+    terminar("Fuente: results/modelado/comparacion_baseline_arbol_regresion.csv y comparacion_modelos_clasificacion.csv")
 
     k = d["kmeans"]
     pagina("RESULTADOS · DEFENSA PROPUESTA PARA ALEX QUISPE", "La segmentación de referencia separó dos municipios")
@@ -286,7 +287,7 @@ def presentacion(d):
     caja(perfil2["municipios"], "La Paz y El Alto forman el otro perfil", 426, 347, 345)
     texto(f"Silueta media de referencia: {decimal(k['referencia']['silueta'], 3)}", 57, 202, 850, 22, True)
     texto("Cada municipio pesa igual. El ajuste usa tasas de Internet fijo y móvil estandarizadas.", 57, 146, 840, 19)
-    terminar("Fuente: notebooks/H4_1_KMeans_Internet_LaPaz.ipynb y outputs/modelado/kmeans_perfiles.csv")
+    terminar("Fuente: notebooks/H4_1_KMeans_Internet_LaPaz.ipynb y results/modelado/kmeans_perfiles.csv")
 
     pagina("RESULTADOS · DEFENSA PROPUESTA PARA GALILEA", "La prioridad cambia al comparar tasa y cantidad")
     figura("priorizacion/tasa_y_cantidad.png", 51, 78, 584, 333)
@@ -295,12 +296,12 @@ def presentacion(d):
         texto(fila["municipio"], 653, y, 230, 19, True)
         texto(f"{entero(fila['algun_no'])} viviendas · {decimal(fila['pct_sin_internet'])} %", 653, y - 29, 245, 17)
     texto(f"{d['prioridad']['coincidencias_top_10']} de los diez primeros se repiten al cambiar el denominador.", 653, 154, 235, 16)
-    terminar("Fuente: outputs/priorizacion/ · Notebook H4_EDA_Priorizacion_Municipal.ipynb")
+    terminar("Fuente: results/priorizacion/ · Notebook H4_EDA_Priorizacion_Municipal.ipynb")
 
     pagina("RESULTADOS · DEFENSA PROPUESTA PARA VILLA", "Los perfiles cambian al separar La Paz y El Alto")
     figura("estabilidad_kmeans/perfiles.png", 52, 108, 858, 286)
     texto(f"En los 85 municipios: k={k['interior']['k']} y silueta {decimal(k['interior']['silueta'], 3)}. ARI al cambiar el escalado: {decimal(k['escalados'][1]['ari_robusto_vs_estandar'], 3)}.", 57, 97, 850, 15)
-    terminar("Fuente: outputs/estabilidad_kmeans/ · Notebook H4_KMeans_Estabilidad_Municipal.ipynb")
+    terminar("Fuente: results/estabilidad_kmeans/ · Notebook H4_KMeans_Estabilidad_Municipal.ipynb")
 
     pagina("CONCLUSIONES Y DESPLIEGUE", "Qué decisiones respaldan los resultados")
     for n, titular, detalle in (
@@ -316,6 +317,7 @@ def presentacion(d):
 
 
 if __name__ == "__main__":
+    DESTINO.mkdir(parents=True, exist_ok=True)
     datos = datos_entrega()
     informe(datos)
     presentacion(datos)

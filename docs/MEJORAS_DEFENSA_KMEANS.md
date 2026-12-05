@@ -6,7 +6,7 @@ Responsable de la mejora: Alex Quispe Ticona (`lpzealexjoelquispeti-dot`).
 
 Se parte de las cinco diapositivas del avance `Proyecto_Internet_LaPaz_Equipo.pptx`. Se conservan sus temas y gráficos. La mejora solicitada aclara las variables de K-Means y hace más comprensible la última diapositiva del avance, dedicada a evaluar la regresión logística.
 
-La presentación revisada tiene 11 diapositivas:
+El esquema revisado de defensa propone 11 diapositivas. Los archivos publicados se enlazan en el [índice de la entrega](README.md#informe-y-presentación-finales).
 
 1. Portada del proyecto.
 2. Comprensión del negocio: problema, pregunta y uso esperado.
@@ -27,11 +27,11 @@ Los nombres conservan el reparto de análisis del avance aportado por el grupo. 
 El [notebook H4.1](../notebooks/H4_1_KMeans_Internet_LaPaz.ipynb) mantiene el modelo anterior. Se añadieron definiciones, justificación y comprobaciones explícitas de sus entradas:
 
 ```python
-variables = ["pct_fijo", "pct_movil"]
-entrada_kmeans = municipios.loc[:, variables].copy()
+from src.kmeans import VARIABLES as variables, segmentar
+entrada_kmeans = municipios.loc[:, variables]
 assert entrada_kmeans.columns.tolist() == ["pct_fijo", "pct_movil"]
 assert "pct_algun" not in entrada_kmeans.columns
-X = escala.fit_transform(entrada_kmeans)
+evaluacion, asignaciones, perfiles, centros, k_elegido, codo = segmentar(municipios)
 ```
 
 - `pct_fijo`: porcentaje municipal de viviendas que declara Internet fijo.
@@ -40,7 +40,7 @@ X = escala.fit_transform(entrada_kmeans)
 
 Las tasas principales dividen por el universo TIC municipal, incluyendo respuestas sin especificar. Fijo y móvil pueden coincidir en una misma vivienda, por lo que no deben sumarse para obtener algún acceso. Los porcentajes permiten comparar tamaños territoriales distintos. StandardScaler equilibra las dispersiones. Cada municipio pesa igual.
 
-La tabla `describe()` muestra tres indicadores, pero `X` tiene forma `(87, 2)`. La selección entre k=2 y k=10 mantiene k=2, silueta aproximada 0,790 y grupos de 85 y 2 municipios. Una silueta alta mide separación geométrica, no exactitud de clasificación ni utilidad suficiente para invertir. La estabilidad complementaria se documenta en `outputs/estabilidad_kmeans/`.
+La tabla `describe()` muestra tres indicadores, pero `X` tiene forma `(87, 2)`. La selección entre k=2 y k=10 mantiene k=2, silueta aproximada 0,790 y grupos de 85 y 2 municipios. Una silueta alta mide separación geométrica, no exactitud de clasificación ni utilidad suficiente para invertir. La estabilidad complementaria se documenta en `results/estabilidad_kmeans/`.
 
 ## Evaluación explicada sin confundir métricas
 
@@ -54,4 +54,4 @@ La nueva lectura es: de cada 100 viviendas sin Internet, el modelo detecta aprox
 
 Se ejecutaron todas las celdas de código del notebook en orden con los CSV versionados. Se comprobó la forma `(87, 2)`, la selección de k=2 y los tamaños `[2, 85]`. Se conserva el contenido de los CSV publicados para evitar cambios de redondeo entre entornos.
 
-Fuentes: `outputs/modelado/kmeans_perfiles.csv`, `outputs/modelado/kmeans_evaluacion.csv`, `outputs/modelado/matriz_confusion_test.csv` y `outputs/modelado/metricas_regresion_logistica.json`.
+Fuentes: `results/modelado/kmeans_perfiles.csv`, `results/modelado/kmeans_evaluacion.csv`, `results/modelado/matriz_confusion_test.csv` y `results/modelado/metricas_regresion_logistica.json`.

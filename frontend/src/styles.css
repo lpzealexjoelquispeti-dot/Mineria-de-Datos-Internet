@@ -21,11 +21,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
-  background:
-    linear-gradient(rgba(17, 39, 68, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(17, 39, 68, 0.035) 1px, transparent 1px),
-    #eef3f7;
-  background-size: 28px 28px;
+  background: #f5f7f6;
 }
 
 button, select { font: inherit; }
@@ -135,7 +131,6 @@ main {
   box-shadow: 0 7px 22px rgba(17, 39, 68, 0.065);
 }
 
-.kpi::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--accent); }
 .kpi--navy { --accent: var(--navy); }
 .kpi--cyan { --accent: var(--cyan); }
 .kpi--amber { --accent: var(--amber); }
@@ -218,7 +213,7 @@ main {
   gap: 20px 30px;
   margin-top: 18px;
   padding: 24px 28px;
-  border-top: 3px solid var(--navy);
+  border-top: 1px solid var(--line);
   border-radius: 0 0 12px 12px;
   color: #52667d;
   background: rgba(255, 255, 255, 0.78);
@@ -379,7 +374,7 @@ main {
 }
 
 .model-hero--regression { background: linear-gradient(120deg, #123e45, #167f87); }
-.model-metrics.regression-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.workspace .model-metrics.regression-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .regression-scatter { height: 380px; margin-top: 12px; }
 .regression-tooltip { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: white; box-shadow: 0 5px 20px #11274420; }
 .regression-tooltip p { margin: 6px 0 0; font-size: .8rem; }
@@ -390,5 +385,5 @@ main {
 .regression-table th:first-child { text-align: left; }
 .regression-table th small { display: block; margin-top: 3px; color: var(--muted); font-weight: 400; }
 .regression-limitations { padding-left: 20px; color: var(--muted); font-size: .85rem; line-height: 1.65; }
-@media (max-width: 720px) { .model-metrics.regression-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 440px) { .model-metrics.regression-metrics { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .workspace .model-metrics.regression-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 440px) { .workspace .model-metrics.regression-metrics { grid-template-columns: 1fr; } }

@@ -1,178 +1,70 @@
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Legend,
-  Line,
-  LineChart,
-  ReferenceLine,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { useState } from "react";
 
-import type {
-  DecisionTreeResponse,
-  LogisticMetrics,
-  ModelComparison,
-} from "../types/api";
+import { graphUrl } from "../services/api";
+import type { DecisionTreeResponse } from "../types/api";
 import { formatNumber } from "../utils/format";
-
-
-const METRICS: Array<{ key: keyof LogisticMetrics; label: string }> = [
-  { key: "accuracy", label: "Accuracy" },
-  { key: "precision", label: "Precision" },
-  { key: "recall", label: "Recall" },
-  { key: "f1", label: "F1" },
-  { key: "roc_auc", label: "ROC-AUC" },
-];
-
-
-function percent(value: number) {
-  return `${(value * 100).toFixed(1).replace(".", ",")} %`;
-}
-
-
-function comparisonRows(rows: ModelComparison[]) {
-  return METRICS.map(({ key, label }) => ({
-    metrica: label,
-    "Regresión Logística": rows.find((row) => row.modelo === "Regresión Logística")?.[key] ?? 0,
-    "Árbol de Decisión": rows.find((row) => row.modelo === "Árbol de Decisión")?.[key] ?? 0,
-  }));
-}
-
+import { BarRows, ChartTools, DataTable, decimal } from "./AnalysisUI";
+import { CLASSIFIER_METRICS, ClassifierScores, ConfusionMatrix, SingleROC, classifierValue } from "./ClassifierDiagnostics";
+import { TreeLevels } from "./TreeLevels";
 
 export function DecisionTreeSection({ model }: { model: DecisionTreeResponse }) {
-  const matrix = model.matriz_confusion_test;
-  const importance = model.importancia_variables.agregadas.slice(0, 7);
-  const comparison = comparisonRows(model.comparacion_modelos);
-  const params = model.gridsearch.mejores_parametros;
+  const [levelsOpen, setLevelsOpen] = useState(false);
+  const [youden, setYouden] = useState(false);
+  const alternative = model.seleccion_umbral_roc;
+  const scores = youden ? alternative.metricas_test : model.metricas.test;
+  const matrix = youden ? alternative.matriz_confusion_test : model.matriz_confusion_test;
+  const threshold = youden ? alternative.umbral : model.umbral_estandar;
+  const artifact = "results/modelado/metricas_arbol_clasificacion.json";
 
-  return (
-    <section className="model-section tree-section" aria-labelledby="tree-title">
-      <div className="model-hero model-hero--tree">
-        <div>
-          <p className="section-number">08 · MODELO PREDICTIVO</p>
-          <h2 id="tree-title">Árbol de Decisión — Clasificación</h2>
-          <p>{model.objetivo}</p>
-        </div>
-        <div className="model-hero__facts">
-          <span>Optimización</span>
-          <strong>GridSearchCV · {model.gridsearch.cv} folds</strong>
-          <small>ROC-AUC CV {model.gridsearch.mejor_roc_auc_cv.toFixed(3)}</small>
-        </div>
-      </div>
-
-      <div className="model-metrics" aria-label="Métricas del árbol en prueba">
-        {METRICS.map(({ key, label }) => (
-          <article key={key}>
-            <span>{label}</span>
-            <strong>{percent(model.metricas.test[key])}</strong>
-            <small>Test · umbral {model.umbral_estandar.toFixed(1)}</small>
-          </article>
-        ))}
-      </div>
-
-      <div className="model-context model-context--tree">
-        <p>{model.interpretacion}</p>
+  return <section className="model-section tree-section" aria-labelledby="tree-title">
+    <div className="segment-controls" role="group" aria-label="Umbral de decisión del árbol">
+      <span>Umbral de prueba</span>
+      <button className="button" type="button" aria-pressed={!youden} onClick={() => setYouden(false)}>Estándar · {decimal(model.umbral_estandar, 2)}</button>
+      <button className="button" type="button" aria-pressed={youden} onClick={() => setYouden(true)}>Youden · {decimal(alternative.umbral, 3)}</button>
+    </div>
+    <ClassifierScores scores={scores} threshold={threshold} />
+    <div className="dashboard-grid model-grid model-grid--primary">
+      <SingleROC id="tree-title" title="Discriminación al variar el umbral" model="Árbol de decisión" color="#a34c2e"
+        roc={model.roc} artifact={artifact} />
+      <ConfusionMatrix matrix={matrix} threshold={threshold} />
+    </div>
+    <p className="insight-line">El umbral Youden se calculó en entrenamiento. Alternar el umbral cambia los errores de clasificación en prueba.</p>
+    <section className="analysis-card">
+      <h2>Qué variables dividen las viviendas</h2>
+      <ChartTools title="Importancia agregada del árbol" source="INE · results/modelado/importancia_variables_arbol_agregada.csv" filename="arbol-clasificacion-importancia">
+        <BarRows label="Importancia agregada en porcentaje" items={model.importancia_variables.agregadas.slice(0, 7).map((item) => ({
+          label: item.variable_original, value: 100 * item.importancia, color: "#a34c2e",
+        }))} />
+      </ChartTools>
+      <h3>Cómo seguir una regla de decisión</h3>
+      <p>Si la condición se cumple, sigue la primera rama. La hoja indica la clase mayoritaria.</p>
+      <details className="evidence" onToggle={(event) => setLevelsOpen(event.currentTarget.open)}>
+        <summary>Explorar los primeros niveles del árbol</summary>
+        {levelsOpen && <TreeLevels />}
+      </details>
+      <details className="evidence"><summary>Ver gráfico publicado del árbol</summary>
+        <figure className="tree-figure">
+          <img src={graphUrl("arbol-clasificacion")} loading="lazy" alt="Niveles 0 a 3 del árbol de clasificación" />
+          <figcaption>{model.estructura_arbol.nota_visualizacion} <a href={graphUrl("arbol-clasificacion")} target="_blank" rel="noreferrer">Abrir el PNG original</a></figcaption>
+        </figure>
+      </details>
+    </section>
+    <details className="evidence model-context-disclosure"><summary>Partición, validación cruzada e hiperparámetros</summary>
+      <div className="model-context"><p>{model.objetivo}</p>
         <dl>
-          <div><dt>Profundidad</dt><dd>{model.estructura_arbol.profundidad}</dd></div>
-          <div><dt>Nodos / hojas</dt><dd>{formatNumber(model.estructura_arbol.nodos)} / {formatNumber(model.estructura_arbol.hojas)}</dd></div>
-          <div><dt>Umbral ROC</dt><dd>{model.seleccion_umbral_roc.umbral.toFixed(3)}</dd></div>
-          <div><dt>Casos test</dt><dd>{formatNumber(model.particion.test)}</dd></div>
+          <div><dt>Variable objetivo</dt><dd>{model.target.nombre} · {model.target.variable_fuente}</dd></div>
+          <div><dt>Entrenamiento / prueba</dt><dd>{formatNumber(model.particion.train)} / {formatNumber(model.particion.test)}</dd></div>
+          <div><dt>Nodos / hojas / profundidad</dt><dd>{model.estructura_arbol.nodos} / {model.estructura_arbol.hojas} / {model.estructura_arbol.profundidad}</dd></div>
+          <div><dt>Validación cruzada</dt><dd>{model.gridsearch.cv} folds · ROC-AUC {decimal(model.gridsearch.mejor_roc_auc_cv, 3)}</dd></div>
+          <div><dt>Ajustes evaluados</dt><dd>{model.gridsearch.ajustes_cv}</dd></div>
         </dl>
       </div>
-
-      <div className="dashboard-grid model-grid">
-        <article className="model-card">
-          <div className="model-card__heading">
-            <div><p className="section-number">MEJORES HIPERPARÁMETROS</p><h3>Complejidad seleccionada</h3></div>
-            <span>{model.gridsearch.ajustes_cv} ajustes CV</span>
-          </div>
-          <div className="tree-params">
-            <div><code>max_depth</code><strong>{params.max_depth}</strong></div>
-            <div><code>min_samples_split</code><strong>{params.min_samples_split}</strong></div>
-            <div><code>min_samples_leaf</code><strong>{params.min_samples_leaf}</strong></div>
-          </div>
-          <p className="model-disclaimer">{model.gridsearch.estrategia}</p>
-        </article>
-
-        <article className="model-card">
-          <div className="model-card__heading">
-            <div><p className="section-number">MATRIZ DE CONFUSIÓN · TEST</p><h3>Umbral estándar 0,5</h3></div>
-          </div>
-          <div className="confusion-wrap">
-            <div className="confusion-axis confusion-axis--top">Predicción</div>
-            <div className="confusion-axis confusion-axis--side">Valor real</div>
-            <div className="confusion-matrix">
-              <div className="confusion-label" /><div className="confusion-label">Sin Internet</div><div className="confusion-label">Con Internet</div>
-              <div className="confusion-label">Sin Internet</div><div className="confusion-cell confusion-cell--correct"><strong>{formatNumber(matrix.tn)}</strong><span>TN</span></div><div className="confusion-cell confusion-cell--error"><strong>{formatNumber(matrix.fp)}</strong><span>FP</span></div>
-              <div className="confusion-label">Con Internet</div><div className="confusion-cell confusion-cell--error"><strong>{formatNumber(matrix.fn)}</strong><span>FN</span></div><div className="confusion-cell confusion-cell--correct"><strong>{formatNumber(matrix.tp)}</strong><span>TP</span></div>
-            </div>
-          </div>
-        </article>
-      </div>
-
-      <div className="dashboard-grid model-grid">
-        <article className="model-card">
-          <div className="model-card__heading">
-            <div><p className="section-number">CURVA ROC</p><h3>Capacidad de discriminación</h3></div>
-            <span>AUC {model.roc.auc_test.toFixed(3)}</span>
-          </div>
-          <div className="model-roc">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={model.roc.puntos} margin={{ top: 12, right: 18, bottom: 8, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#d6e0e8" />
-                <XAxis dataKey="fpr" type="number" domain={[0, 1]} tickFormatter={(value) => Number(value).toFixed(1)} />
-                <YAxis dataKey="tpr" type="number" domain={[0, 1]} tickFormatter={(value) => Number(value).toFixed(1)} />
-                <Tooltip formatter={(value: number) => value.toFixed(3)} labelFormatter={(value) => `FPR ${Number(value).toFixed(3)}`} />
-                <ReferenceLine segment={[{ x: 0, y: 0 }, { x: 1, y: 1 }]} stroke="#9aa9b6" strokeDasharray="5 5" />
-                <Line type="stepAfter" dataKey="tpr" name="TPR" stroke="#b26128" strokeWidth={3} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        </article>
-
-        <article className="model-card">
-          <div className="model-card__heading">
-            <div><p className="section-number">IMPORTANCIA AGREGADA</p><h3>Variables originales</h3></div>
-            <span>Suma {model.importancia_variables.suma_agregada.toFixed(3)}</span>
-          </div>
-          <div className="importance-chart">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={importance} layout="vertical" margin={{ top: 10, right: 24, bottom: 10, left: 12 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e1e7ec" />
-                <XAxis type="number" domain={[0, "dataMax"]} tickFormatter={(value) => `${(Number(value) * 100).toFixed(0)} %`} />
-                <YAxis type="category" dataKey="variable_original" width={105} />
-                <Tooltip formatter={(value: number) => percent(value)} />
-                <Bar dataKey="importancia" name="Importancia" fill="#b26128" radius={[0, 5, 5, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </article>
-      </div>
-
-      <article className="model-card model-card--comparison">
-        <div className="model-card__heading">
-          <div><p className="section-number">COMPARACIÓN DE MODELOS DE CLASIFICACIÓN</p><h3>Regresión Logística vs. Árbol de Decisión</h3></div>
-          <span>Mismo test · {formatNumber(model.particion.test)} casos</span>
-        </div>
-        <div className="comparison-chart">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={comparison} margin={{ top: 20, right: 18, bottom: 8, left: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e1e7ec" />
-              <XAxis dataKey="metrica" />
-              <YAxis domain={[0, 1]} tickFormatter={(value) => `${(Number(value) * 100).toFixed(0)} %`} />
-              <Tooltip formatter={(value: number) => percent(value)} />
-              <Legend />
-              <Bar dataKey="Regresión Logística" fill="#167f87" radius={[5, 5, 0, 0]} />
-              <Bar dataKey="Árbol de Decisión" fill="#b26128" radius={[5, 5, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-        <p className="model-disclaimer">La comparación usa los mismos registros, índices de test, target, variables y partición. Las barras presentan resultados; no establecen automáticamente un modelo ganador.</p>
-      </article>
-    </section>
-  );
+      <dl>{Object.entries(model.gridsearch.mejores_parametros).map(([name, value]) => <div key={name}><dt><code>{name}</code></dt><dd>{value}</dd></div>)}</dl>
+      <p>{model.gridsearch.estrategia}</p><p>{model.interpretacion}</p>
+      <DataTable title="Entrenamiento, prueba y sensibilidad al umbral" filename="arbol-clasificacion-metricas"
+        headers={["Métrica", "Entrenamiento estándar", "Prueba estándar", "Entrenamiento Youden", "Prueba Youden"]}
+        rows={CLASSIFIER_METRICS.map(({ key, label }) => [label, model.metricas.train[key], model.metricas.test[key], alternative.metricas_train[key], alternative.metricas_test[key]])}
+        formatted={(row, col) => col === 0 ? row[0] : classifierValue(Number(row[col]), CLASSIFIER_METRICS.find((metric) => metric.label === row[0])!.key)} />
+    </details>
+  </section>;
 }

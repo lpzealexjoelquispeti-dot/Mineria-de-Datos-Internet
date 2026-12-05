@@ -1,4 +1,5 @@
 .venv/
+.venv-linux/
 __pycache__/
 .ipynb_checkpoints/
 *.pyc
@@ -13,14 +14,27 @@ frontend/.env
 
 # Configuración local
 .env
+.env.*
+!.env.example
 .sites-runtime/
 
+# Herramientas locales de diseño y comprobación visual
+/.agents/skills/
+/.playwright-mcp/
+/.impeccable/config.local.json
+/.impeccable/hook.cache.json
+/.impeccable/audits/
+
 # Microdatos censales locales (3,64 GB); conservar originales fuera de Git.
+/data/originales/
 /Base de datos CSV/
 *Zone.Identifier
 
 # Copia filtrada local, regenerada por el notebook.
+/results/datos/
 /outputs/datos/
+/ejecuciones/
 
-# Figuras derivadas de las salidas versionadas, regenerables para la defensa.
+# Figuras y documentos regenerados para la defensa.
+/results/defensa/
 /outputs/defensa/

@@ -8,7 +8,7 @@ from app.services.data_service import DataService, get_data_service
 
 
 RUTA = "/api/mineria/validacion-provincial"
-SALIDAS = Path(__file__).resolve().parents[2] / "outputs" / "validacion_provincial"
+SALIDAS = Path(__file__).resolve().parents[2] / "results" / "validacion_provincial"
 
 
 @pytest.fixture

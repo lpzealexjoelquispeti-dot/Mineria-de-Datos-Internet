@@ -157,13 +157,14 @@ def _variable_table(
 def preparar_dataset_modelo(
     project_root: Path,
     prefer_cache: bool = True,
+    source_dir: Path | None = None,
 ) -> PreparedDataset:
     """Carga La Paz, conserva el universo TIC y elimina targets indeterminados."""
 
-    source_dir = project_root / "Base de datos CSV"
+    source_dir = source_dir if source_dir is not None else project_root / "data/originales"
     source = source_dir / "Vivienda_CPV-2024.csv"
     dictionary_path = source_dir / "Diccionario de variables CPV 2024.xlsx"
-    cached = project_root / "outputs" / "datos" / "vivienda_lapaz_seleccion.csv.gz"
+    cached = project_root / "results" / "datos" / "vivienda_lapaz_seleccion.csv.gz"
 
     dictionary = read_dictionary(dictionary_path)
     department_codes = [
@@ -201,9 +202,9 @@ def preparar_dataset_modelo(
     class_counts = y.value_counts().sort_index()
     audit = {
         "fuente_datos": (
-            "outputs/datos/vivienda_lapaz_seleccion.csv.gz (derivado reproducible)"
+            "results/datos/vivienda_lapaz_seleccion.csv.gz (derivado reproducible)"
             if use_cache
-            else "Base de datos CSV/Vivienda_CPV-2024.csv"
+            else "data/originales/Vivienda_CPV-2024.csv"
         ),
         "registros_nacionales": int(national_records),
         "registros_lapaz": int(len(data)),
@@ -492,10 +493,11 @@ def ejecutar_entrenamiento(
     project_root: Path,
     prefer_cache: bool = True,
     save_outputs: bool = True,
+    source_dir: Path | None = None,
 ) -> dict[str, Any]:
     """Ejecuta el flujo completo y opcionalmente guarda todos los artefactos."""
 
-    prepared = preparar_dataset_modelo(project_root, prefer_cache=prefer_cache)
+    prepared = preparar_dataset_modelo(project_root, prefer_cache, source_dir)
     X_train, X_test, y_train, y_test, index_train, index_test = dividir_train_test(
         prepared.X, prepared.y, prepared.indices
     )
@@ -591,8 +593,8 @@ def ejecutar_entrenamiento(
     }
 
     if save_outputs:
-        modeling_dir = project_root / "outputs" / "modelado"
-        models_dir = project_root / "outputs" / "modelos"
+        modeling_dir = project_root / "results" / "modelado"
+        models_dir = project_root / "results" / "modelos"
         modeling_dir.mkdir(parents=True, exist_ok=True)
         models_dir.mkdir(parents=True, exist_ok=True)
 

@@ -1,75 +1,132 @@
-"""Descarga el paquete CSV oficial del INE y extrae las fuentes de Vivienda.
-
-El ZIP y los originales quedan en Base de datos CSV/, excluidos de Git.
-No se extrae Persona, que no interviene en el análisis de conectividad.
-"""
+"""Obtiene los originales CPV 2024. Basado en el descargador de Crisr (8819a14)."""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
+import json
 import shutil
+import tempfile
 import urllib.request
 import zipfile
-from pathlib import Path
-
+from contextlib import contextmanager
+from pathlib import Path, PurePosixPath
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data/originales"
+MANIFEST = ROOT / "data/manifiestos/integridad_originales.json"
 SOURCE_PAGE = "https://cpv2024.ine.gob.bo/index.php/principal/descargas/"
 URL = "https://nimbus.ine.gob.bo/index.php/s/qEmK9gnkGCZ3K7D/download"
+ZIP_NAME = "Base de datos CSV.zip"
+ZIP_BYTES = 430272612
 ZIP_SHA256 = "9c41c13e655b99bbe4944801953b70678317e3ae9599f35d791e1262ab372160"
-FILES = {
-    "Vivienda_CPV-2024.csv": "f3cef44bcf103978734e86adf2c8c147a89adcb7146c78f78df7c409107a7aee",
-    "Diccionario de variables CPV 2024.xlsx": "20e1f074145b8277ad18a71bc180a3e2f89f0b38fc9760bf88be0bc766e2db0e",
-    "Cuestionario censal 2024.pdf": "e304a6d02a0a7c1d63b73f3fab4159e6526e77e545d8545932c5f2002f117059",
-}
 
 
 def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
     with path.open("rb") as source:
-        for block in iter(lambda: source.read(8 * 1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
+        return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def comprobar(path: Path, size: int, digest: str) -> None:
+    if path.stat().st_size != size or sha256(path) != digest:
+        raise ValueError(f"Tamaño o SHA-256 distinto del original: {path}")
+
+
+def verificar_locales(folder: Path, manifest: Path = MANIFEST, *, completos: bool = True) -> list[dict]:
+    records = json.loads(manifest.read_text(encoding="utf-8"))
+    missing = []
+    for record in records:
+        name = record["archivo"]
+        if name in (".", "..") or "/" in name or "\\" in name or ":" in name:
+            raise ValueError(f"Nombre inválido en el manifiesto: {name}")
+        local = folder / name
+        if local.is_file():
+            comprobar(local, record["bytes"], record["sha256"])
+        elif local.exists() or local.is_symlink():
+            raise ValueError(f"La ruta no es un archivo ordinario disponible: {local}")
+        else:
+            missing.append(record)
+    if completos and missing:
+        raise FileNotFoundError("Faltan originales: " + ", ".join(item["archivo"] for item in missing))
+    return missing
+
+
+class RedireccionINE(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        url = urlsplit(newurl)
+        if url.scheme != "https" or url.hostname != "nimbus.ine.gob.bo":
+            raise ValueError(f"Redirección fuera del servidor oficial esperado: {newurl}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+@contextmanager
+def archivo_temporal(directory: Path):
+    with tempfile.NamedTemporaryFile(dir=directory, suffix=".part", delete=False) as stream:
+        path = Path(stream.name)
+    try:
+        yield path
+    finally:
+        path.unlink(missing_ok=True)
+
+
+def descargar(archive: Path) -> None:
+    request = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})
+    opener = urllib.request.build_opener(RedireccionINE())
+    print(f"Descarga oficial: {SOURCE_PAGE}", flush=True)
+    try:
+        with archivo_temporal(archive.parent) as temporary:
+            with opener.open(request, timeout=60) as response, temporary.open("wb") as target:
+                shutil.copyfileobj(response, target, length=8 * 1024 * 1024)
+            comprobar(temporary, ZIP_BYTES, ZIP_SHA256)
+            temporary.replace(archive)
+    except OSError as error:
+        raise RuntimeError(f"Falló la descarga. Obtén el ZIP en {SOURCE_PAGE} y repite con --zip RUTA.") from error
+
+
+def extraer(archive: Path, folder: Path, missing: list[dict]) -> None:
+    comprobar(archive, ZIP_BYTES, ZIP_SHA256)
+    with zipfile.ZipFile(archive) as package:
+        members = {}
+        for member in package.infolist():
+            if member.is_dir():
+                continue
+            name = PurePosixPath(member.filename).name
+            if name in members:
+                raise ValueError(f"Nombre duplicado en el ZIP: {name}")
+            members[name] = member
+        for record in missing:
+            name = record["archivo"]
+            if name not in members or members[name].file_size != record["bytes"]:
+                raise ValueError(f"Miembro ausente o de tamaño incorrecto: {name}")
+        for record in missing:
+            name = record["archivo"]
+            with archivo_temporal(folder) as temporary:
+                with package.open(members[name]) as source, temporary.open("wb") as target:
+                    shutil.copyfileobj(source, target, length=8 * 1024 * 1024)
+                comprobar(temporary, record["bytes"], record["sha256"])
+                # El temporal y el destino comparten volumen. El enlace falla si ya existe el original.
+                (folder / name).hardlink_to(temporary)
+            print(f"Extraído y verificado: {name}", flush=True)
 
 
 def main() -> None:
-    folder = ROOT / "Base de datos CSV"
-    folder.mkdir(exist_ok=True)
-    archive = folder / "Base de datos CSV.zip"
-    if not archive.exists():
-        temporary = archive.with_suffix(".zip.part")
-        request = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0"})
-        print(f"Fuente oficial: {SOURCE_PAGE}", flush=True)
-        with urllib.request.urlopen(request, timeout=120) as response, temporary.open("wb") as target:
-            copied = 0
-            next_report = 50 * 1024 * 1024
-            while block := response.read(4 * 1024 * 1024):
-                target.write(block)
-                copied += len(block)
-                if copied >= next_report:
-                    print(f"Descargados: {copied / 1024**2:.0f} MiB", flush=True)
-                    next_report += 50 * 1024 * 1024
-        temporary.replace(archive)
-    if sha256(archive) != ZIP_SHA256:
-        raise ValueError("El ZIP no coincide con la huella registrada por el proyecto. Revisar la fuente.")
-    with zipfile.ZipFile(archive) as package:
-        by_name = {Path(item.filename).name: item for item in package.infolist() if not item.is_dir()}
-        for name, expected in FILES.items():
-            target = folder / name
-            if target.exists():
-                if sha256(target) != expected:
-                    raise ValueError(f"El archivo local {name} difiere de las fuentes del grupo.")
-                print(f"Fuente local verificada: {name}", flush=True)
-                continue
-            if name not in by_name:
-                raise FileNotFoundError(f"No se encuentra {name} en el paquete oficial.")
-            temporary = target.with_suffix(target.suffix + ".part")
-            with package.open(by_name[name]) as source, temporary.open("wb") as output:
-                shutil.copyfileobj(source, output, length=8 * 1024 * 1024)
-            if sha256(temporary) != expected:
-                raise ValueError(f"La fuente descargada {name} difiere de la utilizada por el grupo.")
-            temporary.replace(target)
-            print(f"Extraído y verificado: {name} ({target.stat().st_size:,} bytes)", flush=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--datos", type=Path, default=DATA_DIR, help="Carpeta de originales")
+    parser.add_argument("--zip", type=Path, help="Copia local del ZIP oficial, incluso con espacios")
+    parser.add_argument("--solo-verificar", action="store_true", help="Solo leer y verificar originales")
+    args = parser.parse_args()
+    try:
+        missing = verificar_locales(args.datos, completos=args.solo_verificar)
+        if missing:
+            args.datos.mkdir(parents=True, exist_ok=True)
+            archive = args.zip if args.zip is not None else args.datos / ZIP_NAME
+            if args.zip is None and not archive.exists():
+                descargar(archive)
+            extraer(archive, args.datos, missing)
+        print("Los seis originales coinciden con el manifiesto.", flush=True)
+    except (OSError, ValueError, RuntimeError, zipfile.BadZipFile) as error:
+        parser.exit(1, f"Error: {error}\n")
 
 
 if __name__ == "__main__":

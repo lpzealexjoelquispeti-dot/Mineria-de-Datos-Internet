@@ -49,6 +49,7 @@ class TerritorioConectividad(BaseModel):
     algun_internet: Indicador
     sin_internet: Indicador
     sin_especificar: Indicador
+    provincia_codigo: str | None = None
 
 
 class TerritoriosResponse(BaseModel):
@@ -136,6 +137,7 @@ class HallazgosResponse(BaseModel):
 
 
 class RegresionLogisticaResponse(BaseModel):
+    generado_en: str
     objetivo: str
     target: dict[str, Any]
     variables_utilizadas: list[dict[str, str]]
@@ -153,6 +155,7 @@ class RegresionLogisticaResponse(BaseModel):
 
 
 class ArbolClasificacionResponse(BaseModel):
+    generado_en: str
     objetivo: str
     target: dict[str, Any]
     variables_utilizadas: list[dict[str, Any]]
@@ -245,7 +248,7 @@ class DetalleProvinciaResponse(BaseModel):
 
 
 class RegressionFeatureSelection(BaseModel):
-    variante: Literal["A", "B"]
+    variante: Literal["A", "B", "C"]
     variables: list[str]
     criterio: str
     diferencia_mse_b_menos_a: float
@@ -257,7 +260,7 @@ class RegressionFeatureSelection(BaseModel):
 
 
 class RegressionFeatureComparison(BaseModel):
-    variante: Literal["A", "B"]
+    variante: Literal["A", "B", "C"]
     variables: list[str]
     best_mse_cv: float = Field(ge=0)
     std_mse_cv: float = Field(ge=0)

@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 
-OUTPUTS = Path(__file__).resolve().parents[1] / "outputs"
+OUTPUTS = Path(__file__).resolve().parents[1] / "results"
 CODIGO = "municipio_codigo"
 TASA = "pct_sin_internet"
 CONTEO = "algun_no"

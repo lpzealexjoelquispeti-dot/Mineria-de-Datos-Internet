@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 
-OUTPUTS = Path(__file__).resolve().parents[1] / "outputs"
+OUTPUTS = Path(__file__).resolve().parents[1] / "results"
 BLUE = "#176988"
 ORANGE = "#B04D18"
 GRAY = "#DCE3EB"
