@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 
 import {
   ArrowLeft, ArrowRight, BookOpen, ChartColumn, ChevronDown, ChevronRight, CircleCheck, Database,
   FlaskConical, GitBranch, House, Layers3, LayoutDashboard, Lightbulb, Map, MapPin, Maximize,
-  Menu, Minimize, Network, RadioTower, ScanSearch, SlidersHorizontal, Target, TrendingUp, X,
+  Menu, Minimize, Moon, Network, Presentation, RadioTower, ScanSearch, SlidersHorizontal, Smartphone, Sun, Target, TrendingUp, X,
 } from "lucide-react";
 
 import { AwaitData, Evidence } from "../components/AnalysisUI";
@@ -21,18 +21,24 @@ const Provincial = lazy(() => import("../components/ProvincialValidationSection"
 const Evaluation = lazy(() => import("../components/ModelViews").then(({ EvaluationView }) => ({ default: EvaluationView })));
 const Clusters = lazy(() => import("../components/KMeansSection").then(({ KMeansSection }) => ({ default: KMeansSection })));
 const Simulator = lazy(() => import("../components/ConnectivitySimulator").then(({ ConnectivitySimulator }) => ({ default: ConnectivitySimulator })));
-const Priorities = lazy(() => import("../components/TerritorialSolution").then(({ TerritorialPriorities }) => ({ default: TerritorialPriorities })));
-const Impact = lazy(() => import("../components/TerritorialSolution").then(({ ImpactSimulator }) => ({ default: ImpactSimulator })));
+const Intelligence = lazy(() => import("../components/TerritorialIntelligence").then(({ TerritorialIntelligence }) => ({ default: TerritorialIntelligence })));
+const Inclusion = lazy(() => import("../components/TerritorialIntelligence").then(({ TerritorialIntelligence }) => ({ default: () => <TerritorialIntelligence modo="demanda" /> })));
+const Planning = lazy(() => import("../components/TerritorialIntelligence").then(({ TerritorialIntelligence }) => ({ default: () => <TerritorialIntelligence modo="planificacion" /> })));
+const Impact = lazy(() => import("../components/StrategyPlanner").then(({ StrategyPlanner }) => ({ default: StrategyPlanner })));
 const Solution = lazy(() => import("../components/TerritorialSolution").then(({ SolutionPath }) => ({ default: SolutionPath })));
 
 const NAVIGATION = [
-  { name: "Territorio", collapse: false, links: [
+  { name: "Panorama", collapse: false, links: [
     { id: "resumen", label: "Resumen", icon: LayoutDashboard },
     { id: "exploratorio", label: "Explorar municipios", icon: Map },
   ] },
-  { name: "Herramientas", collapse: false, links: [
+  { name: "Diagnóstico territorial", collapse: false, links: [
+    { id: "inteligencia-territorial", label: "Inteligencia territorial", icon: ScanSearch },
+    { id: "potencial-inclusion", label: "Potencial de inclusión", icon: Smartphone },
+  ] },
+  { name: "Solución propuesta", collapse: false, links: [
     { id: "simulador-conectividad", label: "Simulador de vivienda", icon: House },
-    { id: "priorizacion-intervenciones", label: "Priorizar municipios", icon: MapPin },
+    { id: "priorizacion-intervenciones", label: "Planificar conectividad", icon: MapPin },
     { id: "simulacion-impacto", label: "Simular impacto", icon: TrendingUp },
     { id: "solucion", label: "Conclusiones", icon: Lightbulb },
   ] },
@@ -46,7 +52,7 @@ const NAVIGATION = [
     { id: "evaluacion", label: "Evaluación integral", icon: FlaskConical },
     { id: "hallazgos", label: "Hallazgos y recomendaciones", icon: ScanSearch },
   ] },
-  { name: "Fuentes y método", collapse: true, links: [
+  { name: "Evidencia", collapse: true, links: [
     { id: "datos", label: "Datos del censo", icon: Database },
     { id: "preparacion", label: "Preparación y calidad", icon: SlidersHorizontal },
     { id: "negocio", label: "Objetivos del estudio", icon: Target },
@@ -88,8 +94,10 @@ const views: Record<Page, ComponentType> = {
   datos: () => <DataSection />,
   preparacion: () => <DataSection preparation />,
   exploratorio: ExplorerView,
+  "inteligencia-territorial": Intelligence,
+  "potencial-inclusion": Inclusion,
   "simulador-conectividad": Simulator,
-  "priorizacion-intervenciones": Priorities,
+  "priorizacion-intervenciones": Planning,
   "simulacion-impacto": Impact,
   solucion: Solution,
   logistica: Logistic,
@@ -109,6 +117,11 @@ const views: Record<Page, ComponentType> = {
 export default function Dashboard() {
   const [page, setPage] = useState(activePage);
   const [menu, setMenu] = useState(false);
+  const [presentando, setPresentando] = useState(false);
+  const [tema, setTema] = useState<"light" | "dark">(() => {
+    try { return localStorage.getItem("rocky-tema") === "dark" ? "dark" : "light"; }
+    catch { return "light"; }
+  });
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [fullError, setFullError] = useState("");
   const content = useRef<HTMLElement>(null);
@@ -120,6 +133,11 @@ export default function Dashboard() {
   const currentGroup = NAVIGATION.find(({ links: items }) => items.some(({ id }) => id === page));
   const previous = links[index - 1], next = links[index + 1];
   const Section = views[page];
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = tema;
+    try { localStorage.setItem("rocky-tema", tema); } catch { /* La sesión puede restringir el almacenamiento. */ }
+  }, [tema]);
 
   useEffect(() => {
     const handleHash = () => { setPage(activePage()); setMenu(false); };
@@ -165,7 +183,7 @@ export default function Dashboard() {
     }
   }
 
-  return <div className="workspace">
+  return <div className="workspace" data-presentation={presentando || undefined}>
     <a href="#contenido" className="skip-link" onClick={(event) => { event.preventDefault(); content.current?.focus(); }}>Ir al contenido</a>
     {menu && <button className="sidebar-backdrop" type="button" tabIndex={-1} aria-label="Cerrar navegación" onClick={() => {
       setMenu(false); menuButton.current?.focus();
@@ -200,12 +218,20 @@ export default function Dashboard() {
             aria-controls="navegacion" aria-expanded={menu} aria-label={menu ? "Cerrar menú" : "Abrir menú"} onClick={() => setMenu(!menu)}>
             {menu ? <X size={21} /> : <Menu size={21} />}
           </button>
-          <span className="breadcrumb-group">{currentGroup?.name}</span>
-          <ChevronRight className="breadcrumb-mark" size={16} aria-hidden="true" />
-          <strong>{current.label}</strong>
+          {presentando ? <select className="presentation-jump" aria-label="Saltar a un módulo" value={page}
+            onChange={(e) => { window.location.hash = e.target.value; }}>
+            {NAVIGATION.map((group) => <optgroup key={group.name} label={group.name}>{group.links.map((link) => <option key={link.id} value={link.id}>{link.label}</option>)}</optgroup>)}
+          </select> : <><span className="breadcrumb-group">{currentGroup?.name}</span>
+            <ChevronRight className="breadcrumb-mark" size={16} aria-hidden="true" /><strong>{current.label}</strong></>}
         </div>
         <div className="topbar-actions">
           <span className="topbar-source"><Database size={16} aria-hidden="true" /> Censo 2024</span>
+          <button className="button icon-button" type="button" aria-label="Modo presentación" aria-pressed={presentando} title="Modo presentación"
+            onClick={() => { setPresentando(!presentando); setMenu(false); }}><Presentation size={19} aria-hidden="true" /></button>
+          <button className="button icon-button" type="button" aria-label={tema === "light" ? "Activar tema oscuro" : "Activar tema claro"}
+            title={tema === "light" ? "Tema oscuro" : "Tema claro"} onClick={() => setTema((t) => t === "light" ? "dark" : "light")}>
+            {tema === "light" ? <Moon size={19} aria-hidden="true" /> : <Sun size={19} aria-hidden="true" />}
+          </button>
           <button type="button" className="button icon-button" title={fullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
             aria-label={fullscreen ? "Salir de pantalla completa" : "Pantalla completa"} onClick={toggleFullscreen}>
             {fullscreen ? <Minimize size={19} aria-hidden="true" /> : <Maximize size={19} aria-hidden="true" />}

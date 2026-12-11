@@ -23,16 +23,23 @@ export function ViewTitle({ phase, title, icon: Icon, children }: { phase: strin
   </header>;
 }
 
-export function Evidence({ result, method, denominator, limitation, ids, date }: {
+export function Evidence({ result, method, denominator, limitation, ids, date, model, variables, notebook, script, metric, interpretation }: {
   result: string; method: string; denominator: string; limitation: string; ids?: string; date?: string;
+  model?: string; variables?: string; notebook?: string; script?: string; metric?: string; interpretation?: string;
 }) {
   return <details className="evidence">
-    <summary><FileText size={16} aria-hidden="true" /> Fuente y metodología</summary>
+    <summary><FileText size={16} aria-hidden="true" /> ¿En qué se basa este resultado?</summary>
     <dl>
       <dt>Fuente</dt><dd>INE, Censo de Población y Vivienda 2024, La Paz</dd>
       <dt>Artefacto</dt><dd><code>{result}</code></dd>
       <dt>Técnica y proceso</dt><dd>{method}</dd>
       <dt>Unidad y denominador</dt><dd>{denominator}</dd>
+      {model && <><dt>Modelo</dt><dd>{model}</dd></>}
+      {variables && <><dt>Variables</dt><dd>{variables}</dd></>}
+      {notebook && <><dt>Notebook</dt><dd><code>{notebook}</code></dd></>}
+      {script && <><dt>Script o endpoint</dt><dd><code>{script}</code></dd></>}
+      {metric && <><dt>Métrica</dt><dd>{metric}</dd></>}
+      {interpretation && <><dt>Interpretación</dt><dd>{interpretation}</dd></>}
       {date && <><dt>Generación</dt><dd>{formatDate(date)}</dd></>}
       <dt>Alcance</dt><dd>{limitation}</dd>
       {ids && <><dt>Matriz de 48 resultados</dt><dd>{ids.split(" · ").map((id, index) => <span key={id}>

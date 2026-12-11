@@ -69,12 +69,12 @@ export function Executive({ summary, areas, municipalities, date }: {
       <div className="hero-copy">
         <h1>Conectividad digital en La&nbsp;Paz</h1>
         <p>Consulta el acceso a Internet fijo y móvil en las viviendas de La Paz según el Censo 2024.</p>
-        <a className="button hero-cta" href="#exploratorio"><Map size={18} aria-hidden="true" /> Explorar municipios <ArrowRight size={17} aria-hidden="true" /></a>
+        <a className="button hero-cta" href="#inteligencia-territorial"><Map size={18} aria-hidden="true" /> Explorar necesidad territorial <ArrowRight size={17} aria-hidden="true" /></a>
       </div>
       <figure className="hero-photo">
         <img src="/fotos/la-paz.webp" width={1500} height={844} alt="La ciudad de La Paz desde El Alto, con el Illimani al fondo" fetchPriority="high" />
         <figcaption className="photo-credit">
-          <span><MapPin size={15} aria-hidden="true" /> La Paz desde El Alto</span>
+          <span><MapPin size={15} aria-hidden="true" /> La Paz desde El Alto · foto referencial</span>
           <span><a href="https://commons.wikimedia.org/wiki/File:Vista_de_la_ciudad_de_La_Paz.jpg">KalaVERITA</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a></span>
         </figcaption>
       </figure>
@@ -91,7 +91,7 @@ export function Executive({ summary, areas, municipalities, date }: {
         <figure className="territory-photo">
           <img src="/fotos/yumani.webp" width={900} height={598} alt="Terrazas agrícolas y viviendas de Yumani, en la Isla del Sol" loading="lazy" />
           <figcaption className="photo-credit">
-            <span><MapPin size={14} aria-hidden="true" /> Yumani, Isla del Sol</span>
+            <span><MapPin size={14} aria-hidden="true" /> Yumani, Isla del Sol · referencial</span>
             <span><a href="https://commons.wikimedia.org/wiki/File:Isla_del_Sol_01.jpg">LBM1948</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es">CC BY-SA 4.0</a></span>
           </figcaption>
         </figure>

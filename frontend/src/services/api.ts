@@ -21,6 +21,7 @@ import type {
   TreeNode,
 } from "../types/api";
 import type { Escenario, Impacto, MunicipioPrioritario, Preguntas, Prediccion, Vivienda } from "../types/solucion";
+import type { Area, ComparacionEstrategias, EntradaEstrategias, ModeloMunicipal, Nivel, Panorama, ResiduoMunicipal } from "../types/inteligencia";
 
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
@@ -43,6 +44,14 @@ async function request<T>(path: string, signal?: AbortSignal, data?: object): Pr
 
 
 export const api = {
+  inteligencia: (nivel: Nivel, area: Area, provincia?: string) => {
+    const query = new URLSearchParams({ nivel, area });
+    if (provincia) query.set("provincia", provincia);
+    return request<Panorama>(`/api/inteligencia/panorama?${query}`);
+  },
+  municipioModelo: (codigo: string) => request<ModeloMunicipal>(`/api/inteligencia/municipio/${encodeURIComponent(codigo)}/modelo`),
+  residuosMunicipales: () => request<{ municipios: ResiduoMunicipal[] }>("/api/inteligencia/residuos"),
+  compararEstrategias: (data: EntradaEstrategias, signal?: AbortSignal) => request<ComparacionEstrategias>("/api/inteligencia/estrategias", signal, data),
   preguntas: (signal?: AbortSignal) => request<Preguntas>("/api/solucion/vivienda", signal),
   predecir: (data: Vivienda, signal?: AbortSignal) => request<Prediccion>("/api/solucion/vivienda", signal, data),
   prioridades: (signal?: AbortSignal) => request<{ municipios: MunicipioPrioritario[] }>("/api/solucion/territorio", signal),

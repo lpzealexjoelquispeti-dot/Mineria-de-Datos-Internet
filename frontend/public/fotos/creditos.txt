@@ -6,6 +6,14 @@ yumani.webp
 «Isla del Sol 01.jpg» de LBM1948, Wikimedia Commons.
 https://commons.wikimedia.org/wiki/File:Isla_del_Sol_01.jpg
 
-Ambas fotografías y sus versiones web se distribuyen bajo CC BY-SA 4.0.
+antena-el-alto.webp
+«Cuidad satelite, El Alto.jpg» de HopsT.Ledezma, Wikimedia Commons.
+https://commons.wikimedia.org/wiki/File:Cuidad_satelite,_El_Alto.jpg
+
+equipos-olpc.webp
+«OLPC computers.JPG» de Marlith, Wikimedia Commons.
+https://commons.wikimedia.org/wiki/File:OLPC_computers.JPG
+
+Las fotografías y sus versiones web se distribuyen bajo CC BY-SA 4.0.
 https://creativecommons.org/licenses/by-sa/4.0/deed.es
 Cambios: reducción de tamaño, conversión a WebP y encuadre responsivo en la página.

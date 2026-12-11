@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import calidad, conectividad, dashboard, geografico, resumen, solucion
+from app.api.routes import calidad, conectividad, dashboard, geografico, inteligencia, resumen, solucion
 from app.core.config import settings
 
 
@@ -30,6 +30,6 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-for route in (resumen.router, conectividad.router, geografico.router, calidad.router, dashboard.router, solucion.router):
+for route in (resumen.router, conectividad.router, geografico.router, calidad.router, dashboard.router, solucion.router, inteligencia.router):
     app.include_router(route, prefix=settings.api_prefix)
 

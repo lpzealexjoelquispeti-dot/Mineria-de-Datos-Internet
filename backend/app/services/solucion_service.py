@@ -1,6 +1,7 @@
 """Inferencia de los pipelines publicados, prioridades EDA y escenarios TIC."""
 
 import json
+from collections import defaultdict
 from dataclasses import dataclass
 from decimal import ROUND_CEILING, Decimal
 from functools import lru_cache
@@ -62,7 +63,7 @@ def predecir(service: DataService, vivienda: Vivienda) -> dict:
     ruta, hoja = _ruta_arbol(arbol, filas, opciones_vivienda(service))
     calibracion = json.loads((service.outputs_dir / "solucion" / "calibracion.json").read_text(encoding="utf-8"))
     return {
-        "logistica": log,
+        "logistica": {**log, **_logit_local(logistica, filas, opciones_vivienda(service))},
         "arbol": {**tree, "umbral_estandar": metricas_arbol["umbral_estandar"], "ruta": ruta, "hoja": hoja},
         "discrepan": log["clasificacion"] != tree["clasificacion"],
         "importancia_global": [
@@ -78,6 +79,38 @@ def _clasificar(pipeline, filas, umbral: float) -> dict:
     acceso = float(probabilidades[1])
     return {"acceso": acceso, "sin_acceso": float(probabilidades[0]), "umbral": umbral,
             "clasificacion": "acceso" if acceso >= umbral else "sin_acceso"}
+
+
+def _logit_local(pipeline, filas: pd.DataFrame, preguntas: dict) -> dict:
+    pre = pipeline.named_steps["preprocesador"]
+    modelo = pipeline.named_steps["modelo"]
+    x = pre.transform(filas)
+    terminos = defaultdict(list)
+    for i, (nombre, coeficiente) in enumerate(zip(pre.get_feature_names_out(), modelo.coef_[0], strict=True)):
+        tipo, termino = nombre.split("__", 1)
+        variable, codigo = termino.rsplit("_", 1) if tipo == "categoricas" else (termino, None)
+        valor = float(x[0, i])
+        if codigo is None or valor != 0:
+            terminos[variable].append({"codigo": codigo, "coeficiente": float(coeficiente), "valor": valor,
+                                       "logit": valor * float(coeficiente)})
+    categoricas = pre.named_transformers_["categoricas"]
+    encoder = categoricas.named_steps["one_hot"]
+    columnas = list(categoricas.feature_names_in_)
+    referencias = {v: str(c[i]) for v, c, i in zip(columnas, encoder.categories_, encoder.drop_idx_, strict=True)}
+    evaluados = dict(zip(columnas, categoricas.named_steps["imputador"].transform(filas[columnas])[0], strict=True))
+    resultados = []
+    for variable in filas:
+        def etiqueta(codigo):
+            return next((c["etiqueta"] for c in preguntas[variable]["opciones"] if str(c["codigo"]) == str(codigo)), str(codigo))
+
+        activa = terminos[variable]
+        resultados.append({"variable": variable, "logit": sum(t["logit"] for t in activa),
+                           "coeficiente": activa[0]["coeficiente"] if activa else None,
+                           "valor_modelo": etiqueta(evaluados[variable]) if variable in referencias else activa[0]["valor"],
+                           "referencia": etiqueta(referencias[variable]) if variable in referencias else None,
+                           "imputado": bool(pd.isna(filas.at[0, variable]))})
+    return {"intercepto": float(modelo.intercept_[0]), "logit": float(pipeline.decision_function(filas)[0]),
+            "contribuciones": resultados}
 
 
 def _ruta_arbol(pipeline, filas, preguntas: dict) -> tuple[list[dict], dict]:
@@ -100,10 +133,12 @@ def _ruta_arbol(pipeline, filas, preguntas: dict) -> tuple[list[dict], dict]:
             etiqueta = next(item["etiqueta"] for item in preguntas[variable]["opciones"] if str(item["codigo"]) == codigo)
         else:
             variable, codigo, etiqueta = termino, None, None
+        siguiente = int(arbol.children_left[nodo] if izquierda else arbol.children_right[nodo])
         ruta.append({"nodo": nodo, "variable": variable, "categoria": etiqueta, "codigo": codigo,
                      "valor": valor, "umbral": umbral, "operador": "≤" if izquierda else ">",
+                     "rama": "izquierda" if izquierda else "derecha", "siguiente": siguiente,
                      "imputado": bool(pd.isna(filas.at[0, variable]))})
-        nodo = int(arbol.children_left[nodo] if izquierda else arbol.children_right[nodo])
+        nodo = siguiente
     return ruta, {"nodo": hoja, "viviendas_entrenamiento": int(arbol.n_node_samples[hoja])}
 
 

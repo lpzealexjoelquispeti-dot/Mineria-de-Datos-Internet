@@ -1,34 +1,34 @@
 ---
 name: "Conectividad digital en La Paz"
-description: "Instrumento de demostración de resultados censales y modelos de Minería de Datos."
+description: "Demostración censal y de planificación territorial para proyector."
 colors:
-  ink: "#18312b"
-  muted: "#50665e"
-  canvas: "#eef3ee"
+  ink: "#163b39"
+  muted: "#486563"
+  canvas: "#f1f8f7"
   surface: "#ffffff"
-  navigation: "#153a30"
-  selected-navigation: "#d5efa8"
-  divider: "#d3ded5"
-  access: "#126850"
-  urban: "#195d91"
-  rural: "#a34c2e"
-  mobile: "#64499b"
-  unspecified: "#536972"
-  focus: "#0f6198"
+  navigation: "#124345"
+  selected-navigation: "#bdf0dc"
+  divider: "#c9dfda"
+  access: "#087f6d"
+  urban: "#155e75"
+  rural: "#a44d2b"
+  mobile: "#59449a"
+  unspecified: "#486563"
+  focus: "#155e75"
 typography:
   display:
-    fontFamily: "Bricolage Grotesque, Segoe UI, sans-serif"
+    fontFamily: "Manrope, Segoe UI, sans-serif"
     fontSize: "2.5rem"
     fontWeight: 740
     lineHeight: 1.08
     letterSpacing: "-0.035em"
   body:
-    fontFamily: "DM Sans, Segoe UI, sans-serif"
+    fontFamily: "Plus Jakarta Sans, Segoe UI, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "DM Sans, Segoe UI, sans-serif"
+    fontFamily: "Plus Jakarta Sans, Segoe UI, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 650
     lineHeight: 1.35
@@ -54,21 +54,21 @@ components:
 
 Instrumento científico interactivo para la proyección. Cada vista coloca primero el resultado que el equipo puede señalar y explicar. La geometría de los datos determina la composición: comparación directa por área, curva ROC con matriz de confusión, diagnóstico de residuos y nube de perfiles municipales.
 
-La portada combina el contexto censal con una fotografía de La Paz. Los cuatro indicadores van antes del gráfico de la brecha y la tarjeta de modalidades. Después se accede al simulador de vivienda, la priorización y los escenarios. En los gráficos se puede consultar el dato exacto con el puntero, el tacto o el teclado.
+La portada combina el contexto censal con una fotografía de La Paz y un acceso al centro territorial. La vista de diagnóstico combina un ranking, un mapa o una dispersión con una ficha de selección. La ficha ofrece un acceso al comparador con los filtros del territorio. El simulador de viviendas usa tres pasos y lleva el foco al resultado al terminar.
 
 ## Colors
 
-El verde oscuro enmarca la navegación y la portada. El verde claro identifica el módulo activo y el acceso principal. Las superficies de trabajo son claras. En los gráficos, el azul distingue el área urbana, el fijo o la logística según la comparación. El óxido distingue el área rural, la ausencia o el árbol. El violeta identifica el móvil y el gris la categoría sin especificar. Etiquetas, trazos y formas acompañan al color.
+En tema claro se usan verde petróleo para navegación, fondo verde pálido, superficies blancas y celeste como apoyo. El tema oscuro pasa a fondo `#101015`, superficie `#211d2c`, texto `#f3efff`, acento lavanda `#c1acff` y azul `#60a5fa`. Las variables semánticas de `frontend/src/inteligencia.css` adaptan ambas presentaciones. Azul, óxido y un tono de énfasis acompañan las series identificadas por sus etiquetas, trazos y formas. Los avisos metodológicos usan ámbar y conservan su etiqueta.
 
 ## Typography
 
-Bricolage Grotesque se usa en los títulos y las cifras destacadas. DM Sans se usa para lectura, formularios y navegación. Ambas tipografías se sirven localmente. Los datos usan números tabulares. Los detalles del método se consultan desde el gráfico o la tabla correspondiente.
+Manrope se usa en títulos y cifras destacadas. Plus Jakarta Sans se usa en lectura, formularios y navegación. Ambas tipografías variables se sirven en WOFF2 con licencias OFL locales. El cuerpo base tiene 1 rem de tamaño y 1,5 de interlineado. Las cifras comparables son tabulares y aparecen con su unidad.
 
 ## Layout
 
 Navegación agrupada por recorrido analítico. Las fuentes y la preparación se consultan cuando aportan a una pregunta. Las vistas usan un gráfico dominante, parejas de gráficos con la misma pregunta o una vista de detalle según la técnica. La comparación ROC y los perfiles se exploran en el área de trabajo principal; las tablas anchas desplazan su propia región.
 
-Las herramientas se mantienen a la vista en el menú. Modelos y fuentes se despliegan cuando se consultan. En pantallas estrechas, el menú se abre desde la barra superior y las regiones se apilan. Los gráficos conservan las unidades y las tablas anchas desplazan su propia región. El control de pantalla completa está en la barra superior.
+Las herramientas se mantienen a la vista en el menú. En pantallas estrechas, la barra abre el menú y las regiones se apilan. Las tablas anchas desplazan solo su región. Modo presentación oculta la navegación lateral y permite saltar entre módulos desde la barra superior. Pantalla completa y tema se controlan desde la misma barra. El comparador coloca el resultado debajo de los controles y permite abrir la asignación detallada.
 
 ## Elevation & Depth
 
@@ -85,6 +85,8 @@ Los controles y las tarjetas usan bordes redondeados de distinta escala. Los ico
 - **Tablas.** Cabeceras persistentes, cifras tabulares, unidades explícitas y exportación de la selección.
 - **Metodología.** Detalles desplegables junto al resultado, con enlaces a la matriz.
 - **Navegación.** El estado actual se distingue mediante texto y fondo. La barra nunca captura el desplazamiento de la vista principal.
+- **Movimiento.** Los cambios en el orden, el umbral y la ruta ilustran una actualización concreta. Las transiciones breves, los gráficos nuevos y los resultados respetan `prefers-reduced-motion`.
+- **Evidencia.** «¿En qué se basa este resultado?» abre la fuente, la técnica y su límite en el módulo donde se usa. Los créditos de fotos y cartografía aparecen junto al recurso.
 
 ## Do's and Don'ts
 

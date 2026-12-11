@@ -24,13 +24,18 @@ interface Paso {
   valor: number;
   umbral: number;
   operador: string;
+  rama: "izquierda" | "derecha";
+  siguiente: number;
   imputado: boolean;
 }
 
 interface Calibracion { n: number; brier: number; ece_10: number }
 
 export interface Prediccion {
-  logistica: Clasificacion;
+  logistica: Clasificacion & { intercepto: number; logit: number; contribuciones: {
+    variable: keyof Vivienda; logit: number; coeficiente: number | null; valor_modelo: string | number;
+    referencia: string | null; imputado: boolean;
+  }[] };
   arbol: Clasificacion & { umbral_estandar: number; ruta: Paso[]; hoja: { nodo: number; viviendas_entrenamiento: number } };
   discrepan: boolean;
   importancia_global: { variable: keyof Vivienda; importancia: number }[];

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowRight, MapPin, Route, TrendingUp } from "lucide-react";
+import { Route, TrendingUp } from "lucide-react";
 
 import { useResource } from "../hooks/useResource";
 import { api } from "../services/api";
@@ -10,88 +10,12 @@ import { AwaitData, Evidence, ViewTitle, decimal, percentage } from "./AnalysisU
 const areas = ["urbana", "rural"] as const;
 const nombres: Record<Ambito, string> = { urbana: "Urbana", rural: "Rural", departamento: "Departamento", seleccion: "Selección" };
 
-export function TerritorialPriorities() {
+export function ImpactSimulator({ compact = false }: { compact?: boolean }) {
   const resource = useResource(api.prioridades);
   return <>
-    <ViewTitle icon={MapPin} title="Priorizar municipios" phase="Diagnóstico municipal">
-      Compara los municipios por porcentaje o por número de viviendas sin Internet.
-    </ViewTitle>
-    <AwaitData resource={resource}>{({ municipios }) => <Prioridades municipios={municipios} />}</AwaitData>
-    <Evidence result="results/priorizacion/ranking.csv · results/modelado/kmeans_municipios.csv · predicciones_arbol_regresion_test.csv"
-      method="Dos rankings del EDA, agrupamiento por fijo y móvil, y estimaciones reservadas H3.3."
-      denominator="Universo TIC municipal. La tasa de desconexión usa el No confirmado."
-      limitation="Censo 2024. Las acciones requieren validación de campo con hogares, municipio y operadores." ids="EDA-brecha · H33-B-mae · H41-k" />
-  </>;
-}
-
-function Prioridades({ municipios }: { municipios: MunicipioPrioritario[] }) {
-  const [criterio, setCriterio] = useState<"puesto_por_tasa" | "puesto_por_cantidad">("puesto_por_tasa");
-  const orden = [...municipios].sort((a, b) => a[criterio] - b[criterio]);
-  const [codigo, setCodigo] = useState("");
-  const lider = orden[0];
-  const municipio = municipios.find((item) => item.codigo === codigo) ?? lider;
-  if (!municipio || !lider) return <p>No hay municipios disponibles para comparar.</p>;
-  const porTasa = criterio === "puesto_por_tasa";
-  const etiqueta = (m: MunicipioPrioritario) => porTasa ? percentage(m.pct_sin_internet) : formatNumber(m.algun_no);
-  const diferencial = municipio.pct_movil - municipio.pct_fijo;
-  return <>
-    <div className="solution-territory">
-      <section className="analysis-card solution-ranking">
-        <h2>Viviendas sin Internet</h2>
-        <div className="solution-actions" role="group" aria-label="Criterio de priorización">
-          <button type="button" className="button" aria-pressed={porTasa} onClick={() => { setCriterio("puesto_por_tasa"); setCodigo(""); }}>Por tasa</button>
-          <button type="button" className="button" aria-pressed={!porTasa} onClick={() => { setCriterio("puesto_por_cantidad"); setCodigo(""); }}>Por cantidad</button>
-        </div>
-        <ol className="solution-rank-rows">{orden.slice(0, 5).map((item) => <li key={item.codigo}>
-          <button type="button" aria-pressed={item.codigo === municipio.codigo} onClick={() => setCodigo(item.codigo)}>
-            <span>{item.nombre}</span><strong>{etiqueta(item)}</strong>
-          </button>
-          <meter min={0} max={porTasa ? 100 : lider.algun_no} value={porTasa ? item.pct_sin_internet : item.algun_no} aria-label={item.nombre + " · " + etiqueta(item)} />
-        </li>)}</ol>
-        <label>Consultar cualquiera de los {municipios.length} municipios
-          <select value={municipio.codigo} onChange={(e) => setCodigo(e.target.value)}>
-            {orden.map((m) => <option key={m.codigo} value={m.codigo}>{m[criterio]}. {m.nombre} · {etiqueta(m)}</option>)}
-          </select>
-        </label>
-      </section>
-      <section className="analysis-card solution-profile" aria-labelledby="municipio-diagnostico">
-        <h2 id="municipio-diagnostico">{municipio.nombre}</h2>
-        <p>{formatNumber(municipio.universo)} viviendas TIC · puesto {municipio.puesto_por_tasa} por tasa y {municipio.puesto_por_cantidad} por cantidad.</p>
-        <dl className="solution-pairs">
-          <div><dt>Algún acceso</dt><dd>{percentage(municipio.pct_algun)}</dd></div>
-          <div><dt>Internet fijo</dt><dd>{percentage(municipio.pct_fijo)}</dd></div>
-          <div><dt>Internet móvil</dt><dd>{percentage(municipio.pct_movil)}</dd></div>
-          <div><dt>Sin Internet confirmado</dt><dd>{formatNumber(municipio.algun_no)} · {percentage(municipio.pct_sin_internet)}</dd></div>
-          <div><dt>Sin especificar</dt><dd>{formatNumber(municipio.algun_sin_especificar)} · {percentage(municipio.pct_sin_especificar)}</dd></div>
-          <div><dt>Perfil de referencia</dt><dd>Cluster {municipio.cluster} · {municipio.perfil.municipios} municipios</dd></div>
-        </dl>
-        <details className="solution-details">
-          <summary>Contexto territorial y estimación municipal</summary>
-          <p>El perfil promedia {percentage(municipio.perfil.pct_fijo)} en fijo y {percentage(municipio.perfil.pct_movil)} en móvil. Su municipio representativo es {municipio.perfil.municipio_representativo}.</p>
-          {municipio.grupo_interior !== null && <p>Grupo {municipio.grupo_interior} en el ajuste exploratorio de 85 municipios.</p>}
-          <p>Universo urbano {percentage(municipio.pct_urbano)}. Entre respuestas válidas de cada predictor, energía {percentage(municipio.pct_con_energia)}, computadora {percentage(municipio.pct_computadora)} y celular {percentage(municipio.pct_celular)}.</p>
-          <p>Si se consideran solo respuestas determinadas, ocupa el puesto {municipio.puesto_entre_determinadas} por tasa de desconexión.</p>
-          <p>{municipio.estimacion_prueba === null ? "El municipio no forma parte de la prueba reservada de H3.3." : <>Estimación reservada H3.3 de {percentage(municipio.estimacion_prueba)} frente a {percentage(municipio.pct_algun)} observado.</>}</p>
-        </details>
-      </section>
-    </div>
-    <section className="analysis-card solution-intervention">
-      <h2>Qué verificar en {municipio.nombre}</h2>
-      <p>{municipio.perfil.municipios === 2
-        ? "Localizar zonas internas con alta concentración de viviendas sin acceso. Verificar oferta, costos, dispositivos y uso antes de escoger entre ampliación de red, apoyo económico o alfabetización digital."
-        : <>El móvil supera al fijo en {decimal(diferencial)} pp. Contrastar cobertura e infraestructura con operadores y comunidades, y evaluar alternativas inalámbricas o comunitarias donde exista una barrera confirmada.</>}</p>
-      <p>Confirmar respuestas sin especificar y necesidades de equipos y capacitación con una muestra local. Estas recomendaciones requieren validación de campo.</p>
-      <a href={"#simulacion-impacto?municipio=" + municipio.codigo} className="button solution-primary">Simular conexiones en {municipio.nombre}<ArrowRight size={17} aria-hidden="true" /></a>
-    </section>
-  </>;
-}
-
-export function ImpactSimulator() {
-  const resource = useResource(api.prioridades);
-  return <>
-    <ViewTitle icon={TrendingUp} title="Simulación de impacto" phase="Escenario de intervención">
+    {!compact && <ViewTitle icon={TrendingUp} title="Simulación de impacto" phase="Escenario de intervención">
       Calcula cuánto cambiaría el acceso si se conectaran viviendas que declararon no tener Internet en el Censo 2024.
-    </ViewTitle>
+    </ViewTitle>}
     <AwaitData resource={resource}>{({ municipios }) => <ImpactoForm municipios={municipios} />}</AwaitData>
     <Evidence result="results/tablas/areas.csv · results/tablas/municipios_area.csv"
       method="Escenario aritmético. Se agrega el número hipotético al conteo con acceso y se conservan los denominadores TIC."
@@ -103,10 +27,16 @@ export function ImpactSimulator() {
 
 function ImpactoForm({ municipios }: { municipios: MunicipioPrioritario[] }) {
   const [codigos, setCodigos] = useState<string[]>(() => {
-    const inicial = new URLSearchParams(window.location.hash.split("?")[1]).get("municipio");
-    return inicial && municipios.some((municipio) => municipio.codigo === inicial) ? [inicial] : [];
+    const filtros = new URLSearchParams(window.location.hash.split("?")[1]);
+    const inicial = filtros.get("municipio");
+    const provincia = filtros.get("provincia");
+    if (inicial && municipios.some((m) => m.codigo === inicial)) return [inicial];
+    return provincia ? municipios.filter((m) => m.codigo.startsWith(provincia)).map((m) => m.codigo) : [];
   });
-  const [area, setArea] = useState<Escenario["area"]>("ambas");
+  const [area, setArea] = useState<Escenario["area"]>(() => {
+    const inicial = new URLSearchParams(window.location.hash.split("?")[1]).get("area");
+    return inicial === "urbana" || inicial === "rural" ? inicial : "ambas";
+  });
   const [ambito, setAmbito] = useState<Ambito>("rural");
   const [incremento, setIncremento] = useState("");
   const [cantidades, setCantidades] = useState<Record<AreaImpacto, string>>({ urbana: "0", rural: "0" });
