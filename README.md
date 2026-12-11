@@ -2,9 +2,11 @@
 
 ## Descripción
 
-Aplicación web de solo lectura para visualizar y explorar el análisis del acceso a Internet fijo y móvil en el departamento de La Paz a partir del **Censo de Población y Vivienda 2024**.
+Aplicación web para explorar el acceso a Internet fijo y móvil en La Paz según el **Censo de Población y Vivienda 2024**, estimar el acceso por vivienda, priorizar intervenciones municipales y simular cómo cambiaría la métrica base con nuevas conexiones.
 
-El proyecto reúne el EDA, la regresión logística, el árbol de clasificación, el árbol de regresión municipal y la segmentación K-Means. FastAPI expone los artefactos procesados y React los organiza en catorce módulos para recorrer el análisis y su evaluación.
+La [entrega de la Tarea 6](docs/entrega_final/tarea_6/README.md) reúne el informe, la defensa, la matriz del docente y el recorrido local de los módulos nuevos.
+
+El proyecto reúne el EDA, la regresión logística, el árbol de clasificación, el árbol de regresión municipal y la segmentación K-Means. FastAPI expone los artefactos procesados y React organiza el análisis, su evaluación y la demostración práctica.
 
 La unidad de análisis del EDA y H3_1/H3_2 es el registro de vivienda. H3_3 y H4_1 usan una fila por municipio. El universo TIC comprende viviendas particulares (tipos 1–6) con personas presentes (ocupación 0/1). Los registros fuera de ese universo no se consideran viviendas sin Internet.
 
@@ -22,7 +24,7 @@ Censo 2024 (CSV + diccionario oficial)
       React + TypeScript + Vite
 ```
 
-FastAPI no abre los microdatos censales ni entrena modelos. `src.pipeline` y los scripts de entrenamiento realizan el trabajo intensivo una sola vez y generan artefactos en `results/`. El backend carga los JSON pequeños y los conserva en caché de proceso.
+FastAPI sirve los agregados y ejecuta inferencia con los dos pipelines de vivienda guardados en `results/modelos/`. `src.pipeline` y los scripts de entrenamiento procesan los microdatos por separado y publican sus artefactos en `results/`. El backend mantiene en caché los resultados y los pipelines utilizados durante la demostración.
 
 El notebook usa las funciones estadísticas centrales de `src/mining.py` para la comparación departamental, las agregaciones geográficas y la detección IQR. Así se mantienen los mismos denominadores y la misma metodología entre el EDA y los resultados servidos.
 

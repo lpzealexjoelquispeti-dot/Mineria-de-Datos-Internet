@@ -20,15 +20,18 @@ import type {
   Traceability,
   TreeNode,
 } from "../types/api";
+import type { Escenario, Impacto, MunicipioPrioritario, Preguntas, Prediccion, Vivienda } from "../types/solucion";
 
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 export const graphUrl = (name: string) => API_URL + "/api/graficos/" + name;
 
 
-async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
+async function request<T>(path: string, signal?: AbortSignal, data?: object): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
-    headers: { Accept: "application/json" },
+    headers: data ? { Accept: "application/json", "Content-Type": "application/json" } : { Accept: "application/json" },
+    method: data ? "POST" : "GET",
+    body: data ? JSON.stringify(data) : undefined,
     signal,
   });
   if (!response.ok) {
@@ -40,6 +43,10 @@ async function request<T>(path: string, signal?: AbortSignal): Promise<T> {
 
 
 export const api = {
+  preguntas: (signal?: AbortSignal) => request<Preguntas>("/api/solucion/vivienda", signal),
+  predecir: (data: Vivienda, signal?: AbortSignal) => request<Prediccion>("/api/solucion/vivienda", signal, data),
+  prioridades: (signal?: AbortSignal) => request<{ municipios: MunicipioPrioritario[] }>("/api/solucion/territorio", signal),
+  impacto: (data: Escenario, signal?: AbortSignal) => request<Impacto>("/api/solucion/impacto", signal, data),
   validacionProvincial: (signal?: AbortSignal) =>
     request<ProvincialValidationResponse>("/api/mineria/validacion-provincial", signal),
   detalleProvincial: (code: string, signal?: AbortSignal) =>

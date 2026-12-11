@@ -17,7 +17,7 @@ export function LogisticRegressionSection({ model }: { model: LogisticRegression
         row.descripcion, row.coeficiente, row.odds_ratio, row.coeficiente >= 0 ? "Positiva" : "Negativa",
       ])}
       formatted={(row, col) => col === 1 || col === 2 ? decimal(Number(row[col]), 3) : row[col]} />
-    <p className="insight-line">Un odds ratio mayor que 1 indica mayores odds de acceso, manteniendo fijas las demás variables. Es una asociación ajustada.</p>
+    <p className="insight-line">Las odds son p/(1−p). Una razón mayor que 1 indica odds de acceso superiores a las de la referencia. Una razón inferior a 1 indica odds menores. La comparación mantiene fijas las demás variables.</p>
     <details className="evidence model-context-disclosure">
       <summary>Objetivo, partición y predictores</summary>
       <div className="model-context">
@@ -31,8 +31,12 @@ export function LogisticRegressionSection({ model }: { model: LogisticRegression
           <div><dt>Términos con p &lt; 0,05</dt><dd>{model.statsmodels.variables_significativas_0_05.length}</dd></div>
         </dl>
       </div>
+      <p>La logística se ajustó con L-BFGS y un máximo de 1.000 iteraciones. El ajuste publicado usó esos parámetros fijos y comparó el resultado con la clase mayoritaria.</p>
+      <p>El preprocesador imputó la moda en las categorías y la mediana en las cantidades. Al convertir las categorías a indicadores, usó como referencias urbana, casa, red pública y tenencia de cada dispositivo.</p>
       <p>{model.interpretacion_primera_iteracion}</p>
-      <ul>{model.variables_utilizadas.map((row) => <li key={row.variable}><code>{row.variable}</code> · {row.descripcion}</li>)}</ul>
+      <DataTable title="Predictores y motivo de selección" filename="logistica-predictores"
+        headers={["Código", "Variable censal", "Motivo de inclusión"]}
+        rows={model.variables_utilizadas.map((row) => [row.variable, row.descripcion, row.motivo])} />
       <p className="model-disclaimer">{model.target.nota_leakage}</p>
       <DataTable title="Entrenamiento y prueba" filename="regresion-logistica-particion"
         headers={["Métrica", "Entrenamiento", "Prueba"]}

@@ -73,12 +73,13 @@ export function RegressionTreeSection({ model }: { model: RegressionTreeResponse
             label: LABELS[row.variable] ?? row.variable, value: 100 * row.importancia, color: "#126850",
           }))} />
         </ChartTools>
-        <p className="insight-line">El gráfico cuantifica el uso de cada predictor.</p>
+        <p className="insight-line">La tenencia de celular y la proporción urbana concentran la reducción de error en las divisiones. Son características del municipio, medidas en conjunto.</p>
       </article>
       <article className="model-card">
         <h3>Cómo se evaluó la estimación municipal</h3>
         <p>{formatNumber(model.registros.municipios)} municipios · {model.particion.train} de entrenamiento y {model.particion.test} de prueba.</p>
         <p>{model.interpretacion}</p>
+        <p>Un MAE de {decimal(model.metricas.test.mae, 3)} pp indica cuánto se apartó la predicción de la tasa censal en promedio absoluto. El error de un municipio concreto puede ser mayor.</p>
         <details className="evidence"><summary>Límites del análisis y estadísticas del objetivo</summary>
           <ul>{model.limitaciones.map((item) => <li key={item}>{item}</li>)}</ul>
           <p>{model.particion.nota}</p>

@@ -59,12 +59,13 @@ export function Executive({ summary, areas, municipalities, date }: {
     <div className="executive-grid">
       <TerritorialGap areas={areas} />
       <section className="analysis-card executive-reading" aria-label="Cobertura departamental">
-        <h2>Cobertura departamental</h2>
+        <h2>Métrica base departamental</h2>
         <dl className="executive-statistics">
           <div><dt>Con algún Internet</dt><dd>{percentage(summary.algun_internet.porcentaje)}</dd></div>
           <div><dt>Viviendas TIC</dt><dd>{formatNumber(summary.registros_validos)}</dd></div>
           <div><dt>Municipios analizados</dt><dd>{formatNumber(municipalities)}</dd></div>
         </dl>
+        <p>{formatNumber(summary.algun_internet.cantidad)} viviendas con algún acceso ÷ {formatNumber(summary.registros_validos)} viviendas TIC.</p>
         <p>Internet móvil <strong>{percentage(summary.internet_movil.porcentaje)}</strong> · Fijo <strong>{percentage(summary.internet_fijo.porcentaje)}</strong></p>
         <a href="#exploratorio">Explorar por municipio y área</a>
         <Evidence result="results/resumen_eda.json · results/tablas/municipios.csv" date={date}
@@ -74,6 +75,9 @@ export function Executive({ summary, areas, municipalities, date }: {
       </section>
     </div>
     <div className="analysis-route-links" aria-label="Recorrido de la demostración">
+      <a href="#simulador-conectividad">Estimar acceso de una vivienda</a>
+      <a href="#priorizacion-intervenciones">Priorizar intervenciones</a>
+      <a href="#simulacion-impacto">Simular nuevas conexiones</a>
       <a href="#comparacion">Comparar predicciones de viviendas</a>
       <a href="#regresion">Ver errores municipales</a>
       <a href="#segmentacion">Explorar perfiles de conectividad</a>

@@ -16,11 +16,21 @@ const Regression = lazy(() => import("../components/ModelViews").then(({ Regress
 const Provincial = lazy(() => import("../components/ProvincialValidationSection").then(({ ProvincialValidationSection }) => ({ default: ProvincialValidationSection })));
 const Evaluation = lazy(() => import("../components/ModelViews").then(({ EvaluationView }) => ({ default: EvaluationView })));
 const Clusters = lazy(() => import("../components/KMeansSection").then(({ KMeansSection }) => ({ default: KMeansSection })));
+const Simulator = lazy(() => import("../components/ConnectivitySimulator").then(({ ConnectivitySimulator }) => ({ default: ConnectivitySimulator })));
+const Priorities = lazy(() => import("../components/TerritorialSolution").then(({ TerritorialPriorities }) => ({ default: TerritorialPriorities })));
+const Impact = lazy(() => import("../components/TerritorialSolution").then(({ ImpactSimulator }) => ({ default: ImpactSimulator })));
+const Solution = lazy(() => import("../components/TerritorialSolution").then(({ SolutionPath }) => ({ default: SolutionPath })));
 
 const NAVIGATION = [
   { name: "Territorio", links: [
     { id: "resumen", label: "Resumen ejecutivo" },
     { id: "exploratorio", label: "Análisis exploratorio" },
+  ] },
+  { name: "Aplicación práctica", links: [
+    { id: "simulador-conectividad", label: "Simulador de conectividad" },
+    { id: "priorizacion-intervenciones", label: "Priorización de intervenciones" },
+    { id: "simulacion-impacto", label: "Simulación de impacto" },
+    { id: "solucion", label: "Conclusiones y recorrido" },
   ] },
   { name: "Modelos y resultados", links: [
     { id: "logistica", label: "Regresión logística" },
@@ -74,6 +84,10 @@ const views: Record<Page, ComponentType> = {
   datos: () => <DataSection />,
   preparacion: () => <DataSection preparation />,
   exploratorio: ExplorerView,
+  "simulador-conectividad": Simulator,
+  "priorizacion-intervenciones": Priorities,
+  "simulacion-impacto": Impact,
+  solucion: Solution,
   logistica: Logistic,
   clasificacion: Classifier,
   comparacion: Comparison,

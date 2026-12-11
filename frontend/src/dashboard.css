@@ -14,6 +14,51 @@
   --display: "Aptos Display", "Segoe UI Variable Display", "Segoe UI", sans-serif;
 }
 
+.solution-form, .solution-results, .solution-intervention, .solution-baseline { margin-block-end: 18px; }
+.solution-form fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.solution-form legend { font: 700 1.3rem var(--display); margin-block-end: 12px; padding: 0; }
+.solution-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr)); gap: 14px 18px; margin: 14px 0; }
+.solution-form label, .solution-ranking label { display: grid; gap: 5px; align-content: end; color: var(--ink); font-weight: 650; min-width: 0; }
+.solution-form label small { font-weight: 500; color: var(--muted); }
+.solution-form :is(select, input), .solution-ranking select { min-height: 44px; width: 100%; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); }
+.solution-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.solution-actions > span { color: var(--muted); margin-inline-end: 5px; }
+.solution-actions .button, .solution-form .button { min-height: 44px; }
+.workspace .button.solution-primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.workspace .button.solution-primary:not(:disabled):hover { background: #0b523e; }
+.solution-probabilities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.solution-probabilities section + section { border-left: 1px solid var(--line); padding-inline-start: 22px; }
+.solution-prob-labels { display: flex; justify-content: space-between; gap: 12px; }
+.solution-prob-labels span { display: grid; font-weight: 600; }
+.solution-prob-labels strong, .solution-baseline p strong { color: var(--accent); font: 740 1.65rem var(--display); font-variant-numeric: tabular-nums; }
+.solution-prob-labels span + span strong { color: var(--rural); }
+.solution-probabilities meter, .solution-rank-rows meter { display: block; width: 100%; height: 15px; margin-block-start: 6px; accent-color: var(--accent); }
+.solution-results meter::-webkit-meter-bar, .solution-ranking meter::-webkit-meter-bar { background: var(--navigation); border: 0; }
+.solution-results meter::-webkit-meter-optimum-value, .solution-ranking meter::-webkit-meter-optimum-value { background: var(--accent); }
+.solution-note { margin-block: 12px; padding: 10px 14px; border: 1px solid var(--line); background: var(--navigation); }
+.solution-note--attention { background: #fff4eb; border-color: #d69b7d; }
+.solution-note p { margin: 4px 0; }
+.solution-error { padding: 8px 12px; border: 1px solid #d69b7d; background: #fff4eb; color: var(--ink); }
+.solution-details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 9px; }
+.solution-details summary { font-weight: 650; cursor: pointer; width: fit-content; }
+.solution-route li { padding: 3px 0; }
+.solution-territory { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 16px; margin-bottom: 16px; }
+.solution-rank-rows { margin: 12px 0; padding-inline-start: 24px; }
+.solution-rank-rows li { margin-bottom: 9px; padding-inline-start: 4px; }
+.solution-rank-rows button { display: flex; align-items: center; min-height: 40px; justify-content: space-between; gap: 12px; width: 100%; text-align: left; border: 1px solid transparent; background: var(--paper); color: var(--ink); padding: 3px 6px; }
+.solution-rank-rows button:is(:hover, [aria-pressed="true"]), .solution-actions button[aria-pressed="true"] { border-color: var(--accent); background: var(--navigation); }
+.solution-pairs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.solution-pairs div { border-bottom: 1px solid var(--line); padding-block: 5px; }
+.solution-pairs dt { color: var(--muted); }
+.solution-pairs dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.solution-steps { margin: 0; padding-inline-start: 26px; }
+.solution-steps li { border-block-end: 1px solid var(--line); padding: 6px 10px; }
+.solution-steps h2, .solution-steps p { margin-block: 5px; }
+@media (max-width: 850px) {
+  .solution-territory, .solution-probabilities { grid-template-columns: minmax(0, 1fr); }
+  .solution-probabilities section + section { border-left: 0; border-top: 1px solid var(--line); padding-inline-start: 0; padding-top: 10px; }
+}
+
 html { scroll-padding-top: 73px; }
 body:has(.workspace) { background: var(--surface); color: var(--ink); font-family: var(--body); line-height: 1.5; }
 .workspace ::selection { background: #cbe8dc; color: var(--ink); }

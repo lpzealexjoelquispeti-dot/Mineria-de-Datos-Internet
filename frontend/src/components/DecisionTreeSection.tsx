@@ -37,7 +37,8 @@ export function DecisionTreeSection({ model }: { model: DecisionTreeResponse }) 
         }))} />
       </ChartTools>
       <h3>Cómo seguir una regla de decisión</h3>
-      <p>Si la condición se cumple, sigue la primera rama. La hoja indica la clase mayoritaria.</p>
+      <p>La importancia total resume cuánto redujo cada variable la impureza en todo el árbol. Una ruta de predicción muestra las divisiones recorridas para un caso concreto.</p>
+      <p>Si se cumple una condición, sigue la primera rama. En la hoja, compara la probabilidad de acceso con el umbral elegido. <a href="#simulador-conectividad">Probar con una vivienda</a>.</p>
       <details className="evidence" onToggle={(event) => setLevelsOpen(event.currentTarget.open)}>
         <summary>Explorar los primeros niveles del árbol</summary>
         {levelsOpen && <TreeLevels />}
@@ -61,6 +62,7 @@ export function DecisionTreeSection({ model }: { model: DecisionTreeResponse }) 
       </div>
       <dl>{Object.entries(model.gridsearch.mejores_parametros).map(([name, value]) => <div key={name}><dt><code>{name}</code></dt><dd>{value}</dd></div>)}</dl>
       <p>{model.gridsearch.estrategia}</p><p>{model.interpretacion}</p>
+      <p>Antes del ajuste, el pipeline imputó categorías por moda y cantidades por mediana. Codificó cada categoría como un indicador binario. Los siete predictores son los mismos de la <a href="#logistica">regresión logística</a>.</p>
       <DataTable title="Entrenamiento, prueba y sensibilidad al umbral" filename="arbol-clasificacion-metricas"
         headers={["Métrica", "Entrenamiento estándar", "Prueba estándar", "Entrenamiento Youden", "Prueba Youden"]}
         rows={CLASSIFIER_METRICS.map(({ key, label }) => [label, model.metricas.train[key], model.metricas.test[key], alternative.metricas_train[key], alternative.metricas_test[key]])}

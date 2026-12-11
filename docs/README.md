@@ -22,6 +22,8 @@ Los informes de las primeras fases conservan las rutas y observaciones de su fec
 
 ## Informe y presentación finales
 
+- [Tarea 6: correcciones del docente, aplicación práctica y archivos de defensa](entrega_final/tarea_6/README.md)
+
 - [Informe final ampliado en PDF](Informe_Final_ROCKY_Capitulos_Ampliados.pdf)
 - [Presentación final de nueve diapositivas en PDF](Presentacion_ROCKY_Defensa_Breve.pdf)
 - [Presentación editable con notas del expositor](Presentacion_ROCKY_Defensa_Breve.pptx)
