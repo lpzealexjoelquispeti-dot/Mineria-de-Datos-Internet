@@ -22,7 +22,7 @@ La defensa presencial consta de diapositivas académicas y una demostración en 
 
 - El presentador explora conectividad territorial, la brecha urbano-rural, regresión logística, árbol de clasificación, comparación de clasificadores, regresión municipal, K-Means, evaluación y hallazgos.
 - Las cifras proceden de artefactos procesados del Censo de Población y Vivienda 2024 de La Paz. Cada técnica conserva su unidad y denominador.
-- Se conservan todos los modelos, sus métricas, la API, la navegación, los filtros, las exportaciones, la trazabilidad y el modo presentación. El uso ordinario se limita a la demostración académica en vivo.
+- Se conservan los modelos, sus métricas, la API, los filtros, las exportaciones y la trazabilidad. La navegación agrupa las herramientas, los modelos y las fuentes. El uso ordinario se limita a la demostración académica en vivo.
 - El alcance termina en la demostración. Autenticación, perfiles, cuentas, administración y funciones comerciales quedan fuera.
 - La exposición funciona localmente con resultados versionados. Los microdatos originales permanecen fuera de la aplicación y de Git.
 

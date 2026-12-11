@@ -1,4 +1,4 @@
-import { Download, FileText } from "lucide-react";
+import { Download, FileText, type LucideIcon } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { exportChart, exportCsv, type CsvCell } from "../utils/export";
@@ -16,11 +16,10 @@ export function AwaitData<T>({ resource, children }: {
   return resource.data ? <>{children(resource.data)}</> : <LoadingState />;
 }
 
-export function ViewTitle({ phase, title, children }: { phase: string; title: string; children: ReactNode }) {
-  return <header className="view-title" aria-label={phase}>
-
-    <h1>{title}</h1>
-    <p>{children}</p>
+export function ViewTitle({ phase, title, icon: Icon, children }: { phase: string; title: string; icon?: LucideIcon; children: ReactNode }) {
+  return <header className={Icon ? "view-title view-title--icon" : "view-title"} aria-label={phase}>
+    {Icon && <span className="dashboard-icon"><Icon size={25} aria-hidden="true" /></span>}
+    <div><h1>{title}</h1><p>{children}</p></div>
   </header>;
 }
 

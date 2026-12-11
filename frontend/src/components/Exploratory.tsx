@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Map } from "lucide-react";
 
 import { useResource } from "../hooks/useResource";
 import { api } from "../services/api";
@@ -40,8 +41,8 @@ export default function Exploratory({ summary, areas }: { summary: Resumen; area
   const filtered = inProvince.filter((item) => !municipality || item.codigo === municipality);
 
   return <>
-    <ViewTitle phase="Análisis exploratorio" title="El acceso móvil alcanza a más viviendas que el fijo">
-      Compara modalidades y explora la distribución municipal. Los filtros actúan sobre el ranking, la distribución y la tabla de la selección.
+    <ViewTitle icon={Map} phase="Análisis exploratorio" title="Explorar municipios">
+      Compara el acceso fijo y móvil por área, provincia o municipio. Los filtros actualizan el ranking, el gráfico y la tabla.
     </ViewTitle>
     <div className="filter-bar" aria-label="Filtros territoriales">
       <label><span id="eda-area">Área</span><select aria-labelledby="eda-area" value={area} onChange={(event) => { setArea(event.target.value as AreaFilter); setMunicipality(""); }}>

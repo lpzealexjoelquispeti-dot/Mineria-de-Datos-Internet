@@ -1,5 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from "react";
-import { Maximize, Menu, Minimize, Presentation, X } from "lucide-react";
+import {
+  ArrowLeft, ArrowRight, BookOpen, ChartColumn, ChevronDown, ChevronRight, CircleCheck, Database,
+  FlaskConical, GitBranch, House, Layers3, LayoutDashboard, Lightbulb, Map, MapPin, Maximize,
+  Menu, Minimize, Network, RadioTower, ScanSearch, SlidersHorizontal, Target, TrendingUp, X,
+} from "lucide-react";
 
 import { AwaitData, Evidence } from "../components/AnalysisUI";
 import { Executive } from "../components/Executive";
@@ -22,31 +26,31 @@ const Impact = lazy(() => import("../components/TerritorialSolution").then(({ Im
 const Solution = lazy(() => import("../components/TerritorialSolution").then(({ SolutionPath }) => ({ default: SolutionPath })));
 
 const NAVIGATION = [
-  { name: "Territorio", links: [
-    { id: "resumen", label: "Resumen ejecutivo" },
-    { id: "exploratorio", label: "Análisis exploratorio" },
+  { name: "Territorio", collapse: false, links: [
+    { id: "resumen", label: "Resumen", icon: LayoutDashboard },
+    { id: "exploratorio", label: "Explorar municipios", icon: Map },
   ] },
-  { name: "Aplicación práctica", links: [
-    { id: "simulador-conectividad", label: "Simulador de conectividad" },
-    { id: "priorizacion-intervenciones", label: "Priorización de intervenciones" },
-    { id: "simulacion-impacto", label: "Simulación de impacto" },
-    { id: "solucion", label: "Conclusiones y recorrido" },
+  { name: "Herramientas", collapse: false, links: [
+    { id: "simulador-conectividad", label: "Simulador de vivienda", icon: House },
+    { id: "priorizacion-intervenciones", label: "Priorizar municipios", icon: MapPin },
+    { id: "simulacion-impacto", label: "Simular impacto", icon: TrendingUp },
+    { id: "solucion", label: "Conclusiones", icon: Lightbulb },
   ] },
-  { name: "Modelos y resultados", links: [
-    { id: "logistica", label: "Regresión logística" },
-    { id: "clasificacion", label: "Árbol de clasificación" },
-    { id: "comparacion", label: "Comparación de clasificadores" },
-    { id: "regresion", label: "Árbol de regresión municipal" },
-    { id: "validacion-provincial", label: "Validación por provincias" },
-    { id: "segmentacion", label: "Segmentación K-Means" },
-    { id: "evaluacion", label: "Evaluación integral" },
-    { id: "hallazgos", label: "Hallazgos y recomendaciones" },
+  { name: "Modelos y resultados", collapse: true, links: [
+    { id: "logistica", label: "Regresión logística", icon: ChartColumn },
+    { id: "clasificacion", label: "Árbol de clasificación", icon: GitBranch },
+    { id: "comparacion", label: "Comparar clasificadores", icon: Layers3 },
+    { id: "regresion", label: "Regresión municipal", icon: TrendingUp },
+    { id: "validacion-provincial", label: "Validación por provincias", icon: CircleCheck },
+    { id: "segmentacion", label: "Segmentación K-Means", icon: Network },
+    { id: "evaluacion", label: "Evaluación integral", icon: FlaskConical },
+    { id: "hallazgos", label: "Hallazgos y recomendaciones", icon: ScanSearch },
   ] },
-  { name: "Fuentes y método", links: [
-    { id: "datos", label: "Comprensión de los datos" },
-    { id: "preparacion", label: "Preparación y calidad" },
-    { id: "negocio", label: "Comprensión del negocio" },
-    { id: "metodologia", label: "Reproducibilidad y metodología" },
+  { name: "Fuentes y método", collapse: true, links: [
+    { id: "datos", label: "Datos del censo", icon: Database },
+    { id: "preparacion", label: "Preparación y calidad", icon: SlidersHorizontal },
+    { id: "negocio", label: "Objetivos del estudio", icon: Target },
+    { id: "metodologia", label: "Método y reproducibilidad", icon: BookOpen },
   ] },
 ] as const;
 
@@ -105,30 +109,36 @@ const views: Record<Page, ComponentType> = {
 export default function Dashboard() {
   const [page, setPage] = useState(activePage);
   const [menu, setMenu] = useState(false);
-  const [presenting, setPresenting] = useState(false);
   const [fullscreen, setFullscreen] = useState(Boolean(document.fullscreenElement));
   const [fullError, setFullError] = useState("");
   const content = useRef<HTMLElement>(null);
+  const sidebar = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const previousPage = useRef(page);
   const index = links.findIndex((link) => link.id === page);
   const current = links[index] ?? NAVIGATION[0].links[0];
+  const currentGroup = NAVIGATION.find(({ links: items }) => items.some(({ id }) => id === page));
   const previous = links[index - 1], next = links[index + 1];
   const Section = views[page];
 
   useEffect(() => {
     const handleHash = () => { setPage(activePage()); setMenu(false); };
     const handleFullscreen = () => setFullscreen(Boolean(document.fullscreenElement));
+    const desktop = window.matchMedia("(min-width: 981px)");
+    const closeMobileMenu = (event: MediaQueryListEvent) => { if (event.matches) setMenu(false); };
     window.addEventListener("hashchange", handleHash);
     document.addEventListener("fullscreenchange", handleFullscreen);
+    desktop.addEventListener("change", closeMobileMenu);
     return () => {
       window.removeEventListener("hashchange", handleHash);
       document.removeEventListener("fullscreenchange", handleFullscreen);
+      desktop.removeEventListener("change", closeMobileMenu);
     };
   }, []);
 
   useEffect(() => {
     if (!menu) return;
+    sidebar.current?.querySelector<HTMLElement>('nav [aria-current="page"]')?.focus();
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") { setMenu(false); menuButton.current?.focus(); }
     };
@@ -151,45 +161,51 @@ export default function Dashboard() {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
     } catch {
-      setFullError("Este navegador no permite pantalla completa. Puedes usar el modo presentación.");
+      setFullError("El navegador no permitió abrir la pantalla completa.");
     }
   }
 
-  return <div className={"workspace" + (presenting ? " workspace--presenting" : "")}>
+  return <div className="workspace">
     <a href="#contenido" className="skip-link" onClick={(event) => { event.preventDefault(); content.current?.focus(); }}>Ir al contenido</a>
-    {!presenting && <aside id="navegacion" className={"sidebar" + (menu ? " sidebar--open" : "")}>
-      <a href="#resumen" className="identity" onClick={() => setMenu(false)}>
-        <strong>Team Rocky</strong><small>UNIFRANZ · Minería de Datos</small>
+    {menu && <button className="sidebar-backdrop" type="button" tabIndex={-1} aria-label="Cerrar navegación" onClick={() => {
+      setMenu(false); menuButton.current?.focus();
+    }} />}
+    <aside id="navegacion" ref={sidebar} className={"sidebar" + (menu ? " sidebar--open" : "")}>
+      <a href="#resumen" className="identity" onClick={() => { setMenu(false); if (page === "resumen") content.current?.focus(); }}>
+        <span className="identity-mark"><RadioTower size={23} aria-hidden="true" /></span>
+        <span><strong>Conectividad</strong><small>La Paz, Bolivia</small></span>
       </a>
       <nav aria-label="Módulos del dashboard">
-        {NAVIGATION.map((group) => <div className="nav-group" key={group.name}>
-          <p>{group.name}</p>
-          {group.links.map(({ id, label }) => <a href={"#" + id} key={id}
-            aria-current={page === id ? "page" : undefined} onClick={() => setMenu(false)}>
-            {label}
-          </a>)}
-        </div>)}
+        {NAVIGATION.map((group) => {
+          const currentInGroup = group === currentGroup;
+          const items = group.links.map(({ id, label, icon: Icon }) => <a href={"#" + id} key={id}
+            aria-current={page === id ? "page" : undefined} onClick={() => { setMenu(false); if (page === id) content.current?.focus(); }}>
+            <Icon size={17} aria-hidden="true" /><span>{label}</span>
+          </a>);
+          return group.collapse ? <details className="nav-group nav-group--details" key={group.name + currentInGroup}
+            open={currentInGroup || undefined}>
+            <summary>{group.name}<ChevronDown size={15} aria-hidden="true" /></summary>{items}
+          </details> : <div className="nav-group" key={group.name}><p>{group.name}</p>{items}</div>;
+        })}
       </nav>
       <div className="sidebar-footer">
-        <strong>INE · Censo 2024</strong><span>Departamento de La Paz</span>
+        <span className="team-icon"><Layers3 size={17} aria-hidden="true" /></span>
+        <div><strong>Team Rocky</strong><span>UNIFRANZ · Minería de Datos</span></div>
       </div>
-    </aside>}
+    </aside>
     <div className="work-area">
       <header className="topbar">
         <div className="topbar-title">
-          {!presenting && <button ref={menuButton} type="button" className="button button--subtle menu-toggle"
+          <button ref={menuButton} type="button" className="button button--subtle menu-toggle"
             aria-controls="navegacion" aria-expanded={menu} aria-label={menu ? "Cerrar menú" : "Abrir menú"} onClick={() => setMenu(!menu)}>
             {menu ? <X size={21} /> : <Menu size={21} />}
-          </button>}
-          {presenting ? <select className="present-jump" aria-label="Saltar a un módulo" value={page}
-            onChange={(event) => { window.location.hash = event.target.value; }}>
-            {links.map((link) => <option value={link.id} key={link.id}>{link.label}</option>)}
-          </select> : <><span>Conectividad digital</span><span aria-hidden="true" className="breadcrumb-mark">/</span><strong>{current.label}</strong></>}
+          </button>
+          <span className="breadcrumb-group">{currentGroup?.name}</span>
+          <ChevronRight className="breadcrumb-mark" size={16} aria-hidden="true" />
+          <strong>{current.label}</strong>
         </div>
         <div className="topbar-actions">
-          <button type="button" className="button button--subtle" aria-pressed={presenting} onClick={() => { setPresenting(!presenting); setMenu(false); }}>
-            <Presentation size={18} aria-hidden="true" /><span>{presenting ? "Salir de presentación" : "Presentación"}</span>
-          </button>
+          <span className="topbar-source"><Database size={16} aria-hidden="true" /> Censo 2024</span>
           <button type="button" className="button icon-button" title={fullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
             aria-label={fullscreen ? "Salir de pantalla completa" : "Pantalla completa"} onClick={toggleFullscreen}>
             {fullscreen ? <Minimize size={19} aria-hidden="true" /> : <Maximize size={19} aria-hidden="true" />}
@@ -202,8 +218,8 @@ export default function Dashboard() {
           <Suspense fallback={<LoadingState />}><Section /></Suspense>
         </div>
         <nav className="module-pager" aria-label="Navegación secuencial">
-          {previous ? <a className="button button--subtle" href={"#" + previous.id}><span>Anterior</span><strong>{previous.label}</strong></a> : <span />}
-          {next && <a className="button button--subtle" href={"#" + next.id}><span>Siguiente</span><strong>{next.label}</strong></a>}
+          {previous ? <a className="button button--subtle" href={"#" + previous.id}><ArrowLeft size={17} aria-hidden="true" /><div><span>Anterior</span><strong>{previous.label}</strong></div></a> : <span />}
+          {next && <a className="button button--subtle" href={"#" + next.id}><div><span>Siguiente</span><strong>{next.label}</strong></div><ArrowRight size={17} aria-hidden="true" /></a>}
         </nav>
         <footer className="workspace-footer"><strong>Team Rocky · UNIFRANZ</strong><span>Fuente oficial: INE, Censo de Población y Vivienda 2024</span></footer>
       </main>

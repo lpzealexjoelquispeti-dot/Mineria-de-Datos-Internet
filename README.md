@@ -96,7 +96,7 @@ npm run build
 npm run preview -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Abre el [dashboard local](http://127.0.0.1:5173/) y la [API interactiva](http://127.0.0.1:8000/docs). Usa **Presentación** para ocultar la barra lateral y saltar entre módulos, y **Pantalla completa** para proyectar. En desarrollo, `npm run dev` ofrece recarga automática en el mismo puerto. Si usas otro puerto web, ajusta `CORS_ORIGINS` al origen exacto. Si la API cambia de host o puerto, configura `VITE_API_URL` antes de compilar.
+Abre el [dashboard local](http://127.0.0.1:5173/) y la [API interactiva](http://127.0.0.1:8000/docs). Cambia de módulo desde el menú y, si vas a proyectar, usa **Pantalla completa**. En desarrollo, `npm run dev` ofrece recarga automática en el mismo puerto. Si usas otro puerto web, ajusta `CORS_ORIGINS` al origen exacto. Si la API cambia de host o puerto, configura `VITE_API_URL` antes de compilar.
 
 Las rutas nuevas son `/api/preparacion`, `/api/trazabilidad`, `/api/mineria/kmeans`, `/api/mineria/arbol-clasificacion/niveles` y `/api/graficos/{grafico}`. La guía incluye filtros, exportaciones, unidades de análisis y cómo mostrar cada resultado durante la defensa. [Documentación del dashboard](docs/20_DASHBOARD_FINAL.md) · [Guía de demostración](docs/24_GUIA_DEMOSTRACION_SISTEMA.md)
 

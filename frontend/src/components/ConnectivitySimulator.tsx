@@ -1,4 +1,5 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, House } from "lucide-react";
 
 import { useResource } from "../hooks/useResource";
 import { api } from "../services/api";
@@ -20,8 +21,8 @@ const etiquetas: Record<keyof Vivienda, string> = {
 export function ConnectivitySimulator() {
   const preguntas = useResource(api.preguntas);
   return <>
-    <ViewTitle title="Simulador de conectividad" phase="Clasificación de viviendas">
-      Estima si una vivienda particular habitada declararía algún acceso a Internet, con los dos clasificadores entrenados.
+    <ViewTitle icon={House} title="Simulador de conectividad" phase="Clasificación de viviendas">
+      Completa los datos de una vivienda habitada o carga un ejemplo para comparar las estimaciones de los dos modelos.
     </ViewTitle>
     <AwaitData resource={preguntas}>{(datos) => <Formulario preguntas={datos} />}</AwaitData>
     <Evidence result="results/modelos · results/solucion/calibracion.json"
@@ -57,7 +58,7 @@ function Formulario({ preguntas }: { preguntas: Preguntas }) {
       <fieldset disabled={cargando}>
         <legend>Características de la vivienda</legend>
         <div className="solution-actions" aria-label="Ejemplos hipotéticos">
-          <span>Ejemplos hipotéticos</span>
+          <span>Cargar un ejemplo</span>
           {ejemplos.map(({ nombre, datos: caso }) => <button type="button" className="button" key={nombre} onClick={() => {
             setDatos(caso); setResultado(undefined); setError("");
           }}>{nombre}</button>)}
@@ -79,7 +80,7 @@ function Formulario({ preguntas }: { preguntas: Preguntas }) {
             </label>;
           })}
         </div>
-        <button className="button solution-primary" type="submit">{cargando ? "Calculando…" : "Estimar conectividad"}</button>
+        <button className="button solution-primary" type="submit">{cargando ? "Calculando…" : "Estimar conectividad"}<ArrowRight size={17} aria-hidden="true" /></button>
       </fieldset>
       {error && <p className="solution-error" role="alert">{error}</p>}
     </form>
@@ -91,10 +92,12 @@ function Formulario({ preguntas }: { preguntas: Preguntas }) {
 }
 
 function Resultado({ prediccion }: { prediccion: Prediccion }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
   const { logistica, arbol, discrepan, importancia_global: importancia, calibracion } = prediccion;
   const hayRiesgo = logistica.clasificacion === "sin_acceso" || arbol.clasificacion === "sin_acceso";
   return <section className="analysis-card solution-results" aria-labelledby="estimaciones">
-    <h2 id="estimaciones">Estimaciones de los modelos</h2>
+    <h2 id="estimaciones" ref={heading} tabIndex={-1}>Estimaciones de los modelos</h2>
     <div className="solution-probabilities">
       {([ ["Regresión logística", logistica, "umbral publicado"], ["Árbol de clasificación", arbol, "umbral de Youden"] ] as const).map(([nombre, modelo, criterio]) =>
         <section key={nombre}>

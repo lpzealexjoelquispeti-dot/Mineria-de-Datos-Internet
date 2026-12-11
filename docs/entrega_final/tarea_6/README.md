@@ -35,7 +35,7 @@ Set-Location frontend
 npm.cmd run preview -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 
-Abre [el dashboard local](http://127.0.0.1:5173/#resumen). El modo Presentación facilita el salto entre el [simulador de vivienda](http://127.0.0.1:5173/#simulador-conectividad), la [priorización](http://127.0.0.1:5173/#priorizacion-intervenciones), la [simulación de impacto](http://127.0.0.1:5173/#simulacion-impacto) y las [conclusiones](http://127.0.0.1:5173/#solucion). Si cambias de puertos, ajusta `CORS_ORIGINS` en la API y `VITE_API_URL` antes de compilar React.
+Abre [el dashboard local](http://127.0.0.1:5173/#resumen). Desde el menú puedes ir al [simulador de vivienda](http://127.0.0.1:5173/#simulador-conectividad), la [priorización](http://127.0.0.1:5173/#priorizacion-intervenciones), la [simulación de impacto](http://127.0.0.1:5173/#simulacion-impacto) y las [conclusiones](http://127.0.0.1:5173/#solucion). Si cambias de puertos, ajusta `CORS_ORIGINS` en la API y `VITE_API_URL` antes de compilar React.
 
 ## Interpretación de los módulos
 

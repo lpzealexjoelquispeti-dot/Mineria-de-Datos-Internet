@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ArrowRight, MapPin, Route, TrendingUp } from "lucide-react";
 
 import { useResource } from "../hooks/useResource";
 import { api } from "../services/api";
@@ -12,8 +13,8 @@ const nombres: Record<Ambito, string> = { urbana: "Urbana", rural: "Rural", depa
 export function TerritorialPriorities() {
   const resource = useResource(api.prioridades);
   return <>
-    <ViewTitle title="Priorización de intervenciones" phase="Diagnóstico municipal">
-      La tasa identifica dónde pesa más la desconexión. La cantidad ubica dónde se concentran más viviendas sin Internet.
+    <ViewTitle icon={MapPin} title="Priorizar municipios" phase="Diagnóstico municipal">
+      Compara los municipios por porcentaje o por número de viviendas sin Internet.
     </ViewTitle>
     <AwaitData resource={resource}>{({ municipios }) => <Prioridades municipios={municipios} />}</AwaitData>
     <Evidence result="results/priorizacion/ranking.csv · results/modelado/kmeans_municipios.csv · predicciones_arbol_regresion_test.csv"
@@ -80,7 +81,7 @@ function Prioridades({ municipios }: { municipios: MunicipioPrioritario[] }) {
         ? "Localizar zonas internas con alta concentración de viviendas sin acceso. Verificar oferta, costos, dispositivos y uso antes de escoger entre ampliación de red, apoyo económico o alfabetización digital."
         : <>El móvil supera al fijo en {decimal(diferencial)} pp. Contrastar cobertura e infraestructura con operadores y comunidades, y evaluar alternativas inalámbricas o comunitarias donde exista una barrera confirmada.</>}</p>
       <p>Confirmar respuestas sin especificar y necesidades de equipos y capacitación con una muestra local. Estas recomendaciones requieren validación de campo.</p>
-      <a href={"#simulacion-impacto?municipio=" + municipio.codigo} className="button solution-primary">Simular conexiones en {municipio.nombre}</a>
+      <a href={"#simulacion-impacto?municipio=" + municipio.codigo} className="button solution-primary">Simular conexiones en {municipio.nombre}<ArrowRight size={17} aria-hidden="true" /></a>
     </section>
   </>;
 }
@@ -88,7 +89,7 @@ function Prioridades({ municipios }: { municipios: MunicipioPrioritario[] }) {
 export function ImpactSimulator() {
   const resource = useResource(api.prioridades);
   return <>
-    <ViewTitle title="Simulación de impacto" phase="Escenario de intervención">
+    <ViewTitle icon={TrendingUp} title="Simulación de impacto" phase="Escenario de intervención">
       Calcula cuánto cambiaría el acceso si se conectaran viviendas que declararon no tener Internet en el Censo 2024.
     </ViewTitle>
     <AwaitData resource={resource}>{({ municipios }) => <ImpactoForm municipios={municipios} />}</AwaitData>
@@ -199,15 +200,17 @@ function ImpactoForm({ municipios }: { municipios: MunicipioPrioritario[] }) {
       {errorBase && <p role="alert" className="solution-error">{errorBase} <button className="button" type="button" onClick={() => { setErrorBase(""); setRevision((v) => v + 1); }}>Reintentar</button></p>}
     </form>
     <div className="sr-only" aria-live="polite">{resultado && `Escenario calculado. Acceso departamental ${percentage(resultado.tasas.departamento.tasa_propuesta ?? 0)}.`}</div>
-    {datos && <ImpactoResultados datos={datos} />}
+    {datos && <ImpactoResultados datos={datos} focusHeading={Boolean(resultado)} />}
   </>;
 }
 
-function ImpactoResultados({ datos }: { datos: Impacto }) {
+function ImpactoResultados({ datos, focusHeading }: { datos: Impacto; focusHeading: boolean }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (focusHeading) heading.current?.focus(); }, [focusHeading]);
   const diferencia = (valor: number) => (valor > 0 ? "+" : "") + decimal(valor) + " pp";
   const tasa = (valor: number | null) => valor === null ? "Sin universo" : percentage(valor);
   return <section className="analysis-card solution-results">
-    <h2>Situación censal y escenario hipotético</h2>
+    <h2 ref={heading} tabIndex={-1}>Situación censal y escenario hipotético</h2>
     <div className="data-table" role="region" aria-label="Cambios en la métrica y la brecha" tabIndex={0}>
       <table>
         <thead><tr><th>Indicador</th><th>Inicial</th><th>Escenario</th><th>Variación</th><th>Sin acceso inicial</th><th>Pendientes</th><th>Universo TIC</th></tr></thead>
@@ -235,7 +238,7 @@ export function SolutionPath() {
   const summary = useResource(api.resumen);
   const areasData = useResource(api.areas);
   return <>
-    <ViewTitle title="Del diagnóstico a la intervención" phase="Conclusiones de la aplicación">
+    <ViewTitle icon={Route} title="Del diagnóstico a la intervención" phase="Conclusiones de la aplicación">
       Recorrido de la demostración para decidir dónde verificar y cómo medir una posible intervención.
     </ViewTitle>
     <AwaitData resource={summary}>{(data) => <AwaitData resource={areasData}>{(areasData) => {
